@@ -1,0 +1,12 @@
+<div class="app-shell">
+  <app-sidebar
+    [collapsed]="sidebarCollapsed()"
+    (toggleCollapse)="toggleSidebar()"
+  />
+  <div class="app-workspace">
+    <app-topbar [alertCount]="4" />
+    <main class="workspace-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

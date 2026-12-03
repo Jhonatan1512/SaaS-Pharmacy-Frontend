@@ -1,0 +1,307 @@
+<section class="dashboard-page">
+  
+  <div class="hero-finance-grid">
+    
+    <article class="finance-card primary-income">
+      <div class="card-top-row">
+        <div class="title-badge">
+          <span class="material-symbols-rounded filled">payments</span>
+          <span>INGRESOS CONSOLIDADOS DEL DÍA</span>
+        </div>
+
+        <div class="period-switch">
+          <button
+            type="button"
+            [class.active]="periodoIngresos() === '7d'"
+            (click)="setPeriodoIngresos('7d')">vs. 7 días</button>
+          <button
+            type="button"
+            [class.active]="periodoIngresos() === 'mes'"
+            (click)="setPeriodoIngresos('mes')">vs. Mes</button>
+        </div>
+      </div>
+
+      <div class="income-main">
+        <div class="amount-block">
+          <strong class="big-currency">{{ ingresos().montoHoy | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+          <div class="growth-row">
+            <span class="growth-pill positive">
+              <span class="material-symbols-rounded">trending_up</span>
+              +{{ periodoIngresos() === '7d' ? ingresos().crecimiento7d : ingresos().crecimientoMes }}%
+            </span>
+            <span class="growth-context">
+              respecto al promedio {{ periodoIngresos() === '7d' ? 'de los últimos 7 días' : 'mensual' }}
+              ({{ (periodoIngresos() === '7d' ? ingresos().promedioDiario7d : ingresos().promedioDiarioMes) | currency:'PEN':'S/ ':'1.0-0' }})
+            </span>
+          </div>
+        </div>
+
+        <div class="sparkline-box" title="Tendencia de ingresos últimos 7 días">
+          <svg viewBox="0 0 160 54" class="sparkline-svg">
+            <defs>
+              <linearGradient id="skyArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="M4,44 L30,38 L56,41 L82,27 L108,30 L134,16 L156,8 L156,52 L4,52 Z" fill="url(#skyArea)" />
+            <polyline
+              fill="none"
+              stroke="#0284c7"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              points="4,44 30,38 56,41 82,27 108,30 134,16 156,8"/>
+            <circle cx="156" cy="8" r="4" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+          </svg>
+          <span class="spark-caption">Tendencia semanal</span>
+        </div>
+      </div>
+
+      <div class="card-footer-metrics">
+        <div class="mini-stat">
+          <span class="material-symbols-rounded">receipt</span>
+          <span><strong>{{ ingresos().ticketsHoy }}</strong> comprobantes emitidos hoy</span>
+        </div>
+        <div class="mini-stat">
+          <span class="material-symbols-rounded">shopping_bag</span>
+          <span>Ticket promedio: <strong>{{ ingresos().ticketPromedio | currency:'PEN':'S/ ':'1.2-2' }}</strong></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="finance-card warehouse-valuation">
+      <div class="card-top-row">
+        <div class="title-badge cyan">
+          <span class="material-symbols-rounded filled">warehouse</span>
+          <span>VALORIZACIÓN ALMACÉN CENTRAL</span>
+        </div>
+
+        <span class="health-chip">
+          <span class="dot"></span>
+          {{ almacen().porcentajeVigente }}% Saludable
+        </span>
+      </div>
+
+      <div class="warehouse-main">
+        <strong class="big-currency">{{ almacen().valorTotal | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+        <p class="warehouse-sub">
+          Capital total distribuido en <strong>{{ almacen().lotesActivos }} lotes</strong> y <strong>{{ almacen().totalSkus }} SKUs</strong> activos
+        </p>
+
+        <div class="valuation-bar">
+          <div class="seg-vigente" [style.width.%]="almacen().porcentajeVigente"></div>
+          <div class="seg-riesgo" [style.width.%]="100 - almacen().porcentajeVigente"></div>
+        </div>
+      </div>
+
+      <div class="valuation-breakdown">
+        <div class="breakdown-item">
+          <span class="legend-dot vigente"></span>
+          <div>
+            <small>Stock Vigente Óptimo</small>
+            <strong>{{ almacen().valorVigente | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+          </div>
+        </div>
+        <div class="breakdown-item">
+          <span class="legend-dot riesgo"></span>
+          <div>
+            <small>En Riesgo (&lt; 30 días)</small>
+            <strong class="text-amber">{{ almacen().valorRiesgoVencimiento | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="analytics-grid">
+    
+    <article class="panel-card chart-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="material-symbols-rounded filled title-icon cyan">bar_chart</span>
+            <h2>Crecimiento Comparativo por Sede</h2>
+          </div>
+          <p>Evolución de facturación actual frente al periodo inmediato anterior</p>
+        </div>
+
+        <div class="chart-controls">
+          <div class="chart-legend">
+            <span><i class="box prev"></i> Periodo anterior</span>
+            <span><i class="box curr"></i> Periodo actual</span>
+          </div>
+          <div class="period-switch">
+            <button
+              type="button"
+              [class.active]="periodoGrafico() === '7d'"
+              (click)="setPeriodoGrafico('7d')">7 Días</button>
+            <button
+              type="button"
+              [class.active]="periodoGrafico() === 'mes'"
+              (click)="setPeriodoGrafico('mes')">Mensual</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar-chart-area">
+        @for (sede of chartBars(); track sede.id) {
+          <div class="sede-column">
+            <span class="col-growth" [class.positive]="sede.crecimiento >= 0" [class.negative]="sede.crecimiento < 0">
+              {{ sede.crecimiento >= 0 ? '+' : '' }}{{ sede.crecimiento }}%
+            </span>
+
+            <div class="bars-pair">
+              <div
+                class="bar prev-bar"
+                [style.height.%]="sede.anteriorHeightPct"
+                [title]="'Anterior: S/ ' + sede.anterior"></div>
+              <div
+                class="bar curr-bar"
+                [class.alert-bar]="sede.crecimiento < 0"
+                [style.height.%]="sede.actualHeightPct"
+                [title]="'Actual: S/ ' + sede.actual">
+                <span class="bar-tooltip">{{ sede.actual | currency:'PEN':'S/ ':'1.0-0' }}</span>
+              </div>
+            </div>
+
+            <div class="col-footer">
+              <strong>{{ sede.nombre }}</strong>
+              <small>{{ sede.actual | currency:'PEN':'S/ ':'1.0-0' }}</small>
+              <span class="margin-tag">Margen {{ sede.margenNetoPct }}%</span>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="panel-card alerts-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="material-symbols-rounded filled title-icon danger">notifications_active</span>
+            <h2>Alertas Prioritarias</h2>
+          </div>
+          <p>Vencimientos FEFO y quiebres de stock</p>
+        </div>
+
+        <div class="filter-pills">
+          <button
+            type="button"
+            [class.active]="selectedAlertFilter() === 'todas'"
+            (click)="setAlertFilter('todas')"
+          >Todas</button>
+          <button
+            type="button"
+            [class.active]="selectedAlertFilter() === 'critica'"
+            (click)="setAlertFilter('critica')"
+          >Críticas</button>
+          <button
+            type="button"
+            [class.active]="selectedAlertFilter() === 'advertencia'"
+            (click)="setAlertFilter('advertencia')"
+          >Preventivas</button>
+        </div>
+      </div>
+
+      <div class="alerts-list">
+        @for (alert of filteredAlerts(); track alert.id) {
+          <div class="alert-item" [attr.data-severity]="alert.severity">
+            <div class="alert-indicator"></div>
+            <div class="alert-icon">
+              <span class="material-symbols-rounded filled">
+                @switch (alert.category) {
+                  @case ('Vencimiento') { event_busy }
+                  @case ('Stock Crítico') { inventory }
+                  @case ('Reposición') { local_shipping }
+                  @default { point_of_sale }
+                }
+              </span>
+            </div>
+
+            <div class="alert-body">
+              <div class="alert-meta">
+                <span class="cat-tag">{{ alert.category }}</span>
+                <span class="loc-tag">{{ alert.location }}</span>
+                <span class="time-tag">{{ alert.timeAgo }}</span>
+              </div>
+              <h3>{{ alert.title }}</h3>
+              <p>{{ alert.detail }}</p>
+            </div>
+
+            <button type="button" class="alert-action-btn">
+              <span>{{ alert.actionLabel }}</span>
+            </button>
+          </div>
+        }
+      </div>
+    </article>
+
+  </div>
+
+  <div class="bottom-insights-grid">
+    
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="material-symbols-rounded filled title-icon cyan">workspace_premium</span>
+            <h2>Top Medicamentos por Rentabilidad</h2>
+          </div>
+          <p>Productos líderes en ingresos y margen bruto consolidado</p>
+        </div>
+      </div>
+
+      <div class="top-products-list">
+        @for (prod of topProductos(); track prod.id; let idx = $index) {
+          <div class="product-row">
+            <div class="rank-badge">#{{ idx + 1 }}</div>
+            <div class="prod-info">
+              <strong>{{ prod.nombre }}</strong>
+              <span>{{ prod.presentacion }} · {{ prod.unidadesVendidas }} und. vendidas</span>
+            </div>
+            <div class="prod-financials">
+              <strong>{{ prod.ingresosGenerados | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+              <span class="margin-pill">Margen {{ prod.margenPct }}%</span>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title-row">
+            <span class="material-symbols-rounded filled title-icon navy">event_available</span>
+            <h2>Semáforo de Caducidad (FEFO)</h2>
+          </div>
+          <p>Distribución del capital en almacén según horizonte de vencimiento</p>
+        </div>
+      </div>
+
+      <div class="fefo-list">
+        @for (tramo of tramosVencimiento(); track tramo.rango) {
+          <div class="fefo-item" [attr.data-level]="tramo.nivel">
+            <div class="fefo-top">
+              <div>
+                <strong>{{ tramo.rango }}</strong>
+                <p>{{ tramo.descripcion }}</p>
+              </div>
+              <div class="fefo-numbers">
+                <strong>{{ tramo.valorSoles | currency:'PEN':'S/ ':'1.2-2' }}</strong>
+                <span>{{ tramo.lotes }} lotes ({{ tramo.porcentaje }}%)</span>
+              </div>
+            </div>
+            <div class="fefo-track">
+              <div class="fefo-fill" [style.width.%]="tramo.porcentaje"></div>
+            </div>
+          </div>
+        }
+      </div>
+    </article>
+
+  </div>
+
+</section>

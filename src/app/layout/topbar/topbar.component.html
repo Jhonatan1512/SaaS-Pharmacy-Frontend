@@ -1,0 +1,30 @@
+<header class="topbar">
+  <div class="topbar-context">
+    <span class="context-dot"></span>
+    <span class="context-title">Sistema Integral de Gestión Farmacéutica</span>
+  </div>
+
+  <div class="topbar-actions">
+    <div class="date-chip">
+      <span class="material-symbols-rounded">calendar_today</span>
+      <span>Jue, 03 Dic 2026</span>
+    </div>
+
+    <button type="button" class="icon-btn" title="Alertas de inventario y vencimientos">
+      <span class="material-symbols-rounded">notifications</span>
+      @if (alertCount() > 0) {
+        <span class="alert-badge">{{ alertCount() }}</span>
+      }
+    </button>
+
+    <div class="user-profile-chip">
+      <div class="user-avatar">
+        <span class="material-symbols-rounded filled">person</span>
+      </div>
+      <div class="user-details">
+        <strong>{{ authStore.session()?.nombreCompleto || 'Gerencia General' }}</strong>
+        <span>{{ authStore.userRole() || 'Gerente' }}</span>
+      </div>
+    </div>
+  </div>
+</header>

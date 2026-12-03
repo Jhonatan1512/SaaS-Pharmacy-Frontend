@@ -1,0 +1,81 @@
+<aside class="sidebar" [class.collapsed]="collapsed()">
+  
+  <div class="sidebar-header">
+    @if (!collapsed()) {
+      <div class="brand-group">
+        <div class="brand-logo">
+          <span class="material-symbols-rounded filled">local_pharmacy</span>
+          <span class="leaf-badge"></span>
+        </div>
+        <div class="brand-name">
+          <span>Pharmacy<strong>System</strong></span>
+          <small>GESTIÓN FARMACÉUTICA</small>
+        </div>
+      </div>
+    }
+
+    <button
+      type="button"
+      class="hamburger-btn"
+      (click)="toggleCollapse.emit()"
+      [title]="collapsed() ? 'Expandir menú' : 'Contraer menú'"
+      aria-label="Alternar menú lateral"
+    >
+      <span class="material-symbols-rounded">{{ collapsed() ? 'menu' : 'menu_open' }}</span>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    @for (category of visibleCategories(); track category.id) {
+      <div class="nav-category">
+        
+        <button
+          type="button"
+          class="category-toggle"
+          [class.is-open]="openCategories()[category.id]"
+          (click)="toggleCategory(category.id)"
+          [title]="collapsed() ? category.title : ''">
+          <span class="material-symbols-rounded cat-icon">{{ category.icon }}</span>
+          @if (!collapsed()) {
+            <span class="cat-title">{{ category.title }}</span>
+            <span class="material-symbols-rounded chevron">
+              {{ openCategories()[category.id] ? 'expand_less' : 'expand_more' }}
+            </span>
+          }
+        </button>
+
+        @if (!collapsed() && openCategories()[category.id]) {
+          <div class="category-items">
+            @for (item of category.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                class="nav-subitem"
+              >
+                <span class="material-symbols-rounded sub-icon">{{ item.icon }}</span>
+                <span class="sub-label">{{ item.label }}</span>
+                @if (item.badge) {
+                  <span class="sub-badge">{{ item.badge }}</span>
+                }
+              </a>
+            }
+          </div>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="authStore.logout()"
+      [title]="collapsed() ? 'Cerrar sesión' : ''"
+    >
+      <span class="material-symbols-rounded">logout</span>
+      @if (!collapsed()) {
+        <span>Cerrar sesión</span>
+      }
+    </button>
+  </div>
+</aside>
