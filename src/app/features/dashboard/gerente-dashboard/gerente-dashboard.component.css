@@ -14,7 +14,7 @@
   .hero-finance-grid {
     grid-template-columns: 1.25fr 1fr;
   }
-}
+} 
 
 .finance-card {
   background: var(--surface-white);
