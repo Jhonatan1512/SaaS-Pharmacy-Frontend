@@ -31,7 +31,6 @@ export class SidebarComponent {
   readonly collapsed = input<boolean>(false);
   readonly toggleCollapse = output<void>();
 
-  // Categorías abiertas por defecto
   readonly openCategories = signal<Record<string, boolean>>({
     operaciones: true,
     inventario: true,
@@ -61,7 +60,7 @@ export class SidebarComponent {
         { label: 'Almacén Central y Lotes', icon: 'warehouse', route: '/inventario-central', badge: '3', roles: ['Gerente'] },
         { label: 'Kardex de Movimientos', icon: 'receipt_long', route: '/kardex', roles: ['Gerente', 'Farmaceutico'] },
       ],
-    },
+    }, 
     {
       id: 'red',
       title: 'Sedes y Abastecimiento',

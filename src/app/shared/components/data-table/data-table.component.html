@@ -1,0 +1,139 @@
+<div class="enterprise-grid-shell">
+  
+  <div class="grid-controls">
+    <div class="controls-left">
+      <ng-content select="[table-filters]"></ng-content>
+    </div>
+
+    <div class="controls-right">
+      <div class="search-field">
+        <span class="material-symbols-rounded search-glyph">search</span>
+        <input 
+          type="text"
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+          [placeholder]="searchPlaceholder()"/>
+        @if (searchTerm()) {
+          <button type="button" class="clear-glyph" (click)="clearSearch()" title="Limpiar filtro">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-viewport">
+    <table class="data-grid">
+      <thead>
+        <tr>
+          @for (col of columns(); track col.key) {
+            <th
+              [style.width]="col.width || 'auto'"
+              [class.align-center]="col.align === 'center'"
+              [class.align-right]="col.align === 'right'">
+              {{ col.label }}
+            </th>
+          }
+          @if (actions().length > 0) {
+            <th class="align-right col-actions"></th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of paginatedData(); track $index) {
+          <tr class="data-row">
+            @for (col of columns(); track col.key) {
+              <td
+                [class.align-center]="col.align === 'center'"
+                [class.align-right]="col.align === 'right'">
+                @switch (col.type) {
+                  @case ('code') {
+                    <span class="mono-code">{{ row[col.key] }}</span>
+                  }
+                  @case ('stack') {
+                    <div class="dual-line">
+                      <span class="primary-line">{{ row[col.key] }}</span>
+                      @if (col.subKey && row[col.subKey]) {
+                        <span class="secondary-line">{{ row[col.subKey] }}</span>
+                      }
+                    </div>
+                  }
+                  @case ('badge') {
+                    @let badge = getBadgeInfo(col, row[col.key]);
+                    <span class="status-tag" [attr.data-tone]="badge.tone">
+                      <span class="indicator"></span>
+                      {{ badge.label }}
+                    </span>
+                  }
+                  @case ('currency') {
+                    <span class="tabular-amount">{{ row[col.key] | currency:'PEN':'S/ ':'1.2-2' }}</span>
+                  }
+                  @default {
+                    <span class="regular-cell">{{ row[col.key] }}</span>
+                  }
+                }
+              </td>
+            }
+
+            @if (actions().length > 0) {
+              <td class="align-right">
+                <div class="row-toolbar">
+                  @for (act of actions(); track act.id) {
+                    <button
+                      type="button"
+                      class="tool-btn"
+                      [attr.data-tone]="act.tone || 'neutral'"
+                      [title]="act.label"
+                      (click)="emitAction(act.id, row)">
+                      <span class="material-symbols-rounded">{{ act.icon }}</span>
+                    </button>
+                  }
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="columns().length + (actions().length > 0 ? 1 : 0)">
+              <div class="zero-state">
+                <span class="material-symbols-rounded zero-icon">search_off</span>
+                <p class="zero-title">{{ emptyTitle() }}</p>
+                <span class="zero-sub">{{ emptySubtitle() }}</span>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-footer">
+    <span class="count-label">
+      Mostrando <strong>{{ showingRange() }}</strong> registros
+    </span>
+
+    <div class="pager">
+      <button
+        type="button"
+        class="pager-step"
+        [disabled]="currentPage() <= 1"
+        (click)="goToPage(currentPage() - 1)"
+        title="Anterior">
+        <span class="material-symbols-rounded">chevron_left</span>
+      </button>
+
+      <span class="pager-state">{{ currentPage() }} / {{ totalPages() }}</span>
+
+      <button
+        type="button"
+        class="pager-step"
+        [disabled]="currentPage() >= totalPages()"
+        (click)="goToPage(currentPage() + 1)"
+        title="Siguiente">
+        <span class="material-symbols-rounded">chevron_right</span>
+      </button>
+    </div>
+  </div>
+
+</div>

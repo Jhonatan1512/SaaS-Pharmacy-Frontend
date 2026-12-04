@@ -1,0 +1,67 @@
+<section class="page-wrapper">
+  
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Red Operativa</span>
+        <span class="sep">/</span>
+        <span class="current">Sedes</span>
+      </div>
+      <div class="headline-row">
+        <h1>Sedes y Sucursales</h1>
+        <span class="summary-counter">{{ totalActivas() }} de {{ sedes().length }} operativas</span>
+      </div>
+      <p class="subtitle">
+        Directorio oficial de establecimientos farmacéuticos, jurisdicción geográfica y líneas de contacto.
+      </p>
+    </div>
+
+    <div class="actions-block">
+      <button type="button" class="btn-primary-corp" (click)="onNewSede()">
+        <span class="material-symbols-rounded">add</span>
+        <span>Registrar sede</span>
+      </button>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="filteredSedes()"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="['ubigeo', 'nombre', 'direccion', 'departamento', 'provincia', 'distrito', 'telefono']"
+    searchPlaceholder="Buscar por ubigeo, nombre, dirección o distrito..."
+    emptyTitle="Sin sedes registradas"
+    emptySubtitle="No existen establecimientos que coincidan con el filtro aplicado."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="statusFilter() === 'Todas'"
+        (click)="setStatusFilter('Todas')">
+        Todas
+        <span class="count-pill">{{ sedes().length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="statusFilter() === 'Activa'"
+        (click)="setStatusFilter('Activa')">
+        Operativas 
+      </button>
+      <button
+        type="button"
+        [class.active]="statusFilter() === 'Inactiva'"
+        (click)="setStatusFilter('Inactiva')">
+        Inactivas
+      </button>
+    </div>
+  </app-data-table>
+
+  @if (isModalOpen()) {
+    <app-sede-form-modal
+      [sedeToEdit]="selectedSede()"
+      (closeModal)="onCloseModal()"
+      (saveSede)="onSaveSede($event)"
+    />
+  }
+
+</section>
