@@ -1,116 +1,158 @@
-import { Component, OnInit, effect, inject, input, output } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SedeItem, SedeRequest } from '../../models/sede.model';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { SedeRequest } from '../../models/sede.model';
+import { SedeServiceService } from '../../services/sede.service.service';
+import { ToastService } from '../../../../core/services/toast.service';
 
 @Component({
   selector: 'app-sede-form-modal',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './sede-form-modal.component.html',
   styleUrl: './sede-form-modal.component.css',
-  host: {
-    '(document:keydown.escape)': 'onEscapeKey()',
-  },
 })
 export class SedeFormModalComponent implements OnInit {
-  private readonly fb = inject(FormBuilder);
+  private sedesService = inject(SedeServiceService);
+  private fb = inject(FormBuilder);
+  private toast = inject(ToastService);
 
-  readonly sedeToEdit = input<SedeItem | null>(null);
-  readonly isSaving = input<boolean>(false);
+  @Input() sedeEditar: any = null;
 
-  readonly closeModal = output<void>();
-  readonly saveSede = output<SedeRequest>();
+  @Output() closeModal = new EventEmitter<void>();
+  @Output() sedeCreada = new EventEmitter<void>();
 
-  readonly sedeForm = this.fb.nonNullable.group({
-    nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-    telefono: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(20)]],
+  isSaving = false;
+
+  sedeForm: FormGroup = this.fb.group({
+    nombre: ['', Validators.required],
+    telefono: ['', Validators.pattern(/^\d{9}$/)],
     ubigeo: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-    departamento: ['La Libertad', [Validators.required, Validators.minLength(3)]],
-    provincia: ['Trujillo', [Validators.required, Validators.minLength(3)]],
-    distrito: ['', [Validators.required, Validators.minLength(3)]],
-    direccion: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(180)]],
+    departamento: ['', Validators.required],
+    provincia: ['', Validators.required],
+    distrito: ['', Validators.required],
+    direccion: ['', Validators.required],
   });
 
-  constructor() {
-    effect(() => {
-      const current = this.sedeToEdit();
-      if (current) {
-        this.sedeForm.patchValue({
-          nombre: current.nombre,
-          telefono: current.telefono,
-          ubigeo: current.ubigeo,
-          departamento: current.departamento,
-          provincia: current.provincia,
-          distrito: current.distrito,
-          direccion: current.direccion,
-        });
-      } else {
-        this.sedeForm.reset({
-          nombre: '',
-          telefono: '',
-          ubigeo: '',
-          departamento: 'La Libertad',
-          provincia: 'Trujillo',
-          distrito: '',
-          direccion: '',
-        });
-      }
-    });
+  ngOnInit(): void {
+    if (this.sedeEditar) {
+      this.sedeForm.patchValue({
+        nombre: this.sedeEditar.nombre,
+        telefono: this.sedeEditar.telefono,
+        ubigeo: this.sedeEditar.ubigeo,
+        departamento: this.sedeEditar.departamento,
+        provincia: this.sedeEditar.provincia,
+        distrito: this.sedeEditar.distrito,
+        direccion: this.sedeEditar.direccion,
+      });
+    }
   }
 
-  ngOnInit(): void {}
+  cerrar(): void {
+    this.closeModal.emit();
+  }
 
   onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget && !this.isSaving()) {
-      this.closeModal.emit();
+    if (event.target === event.currentTarget && !this.isSaving) {
+      this.cerrar();
     }
   }
 
-  onEscapeKey(): void {
-    if (!this.isSaving()) {
-      this.closeModal.emit();
-    }
+  campoInvalido(campo: string): boolean {
+    const control = this.sedeForm.get(campo);
+    return !!(control && control.invalid && (control.touched || control.dirty));
   }
 
-  hasError(controlName: keyof typeof this.sedeForm.controls): boolean {
-    const control = this.sedeForm.controls[controlName];
-    return control.invalid && (control.touched || control.dirty);
-  }
-
-  getErrorMessage(controlName: keyof typeof this.sedeForm.controls): string {
-    const control = this.sedeForm.controls[controlName];
-    if (!control.errors) return '';
-
-    if (control.errors['required']) {
-      return 'Este campo es obligatorio.';
-    }
-    if (control.errors['pattern'] && controlName === 'ubigeo') {
-      return 'El código Ubigeo debe contener exactamente 6 dígitos numéricos.';
-    }
-    if (control.errors['minlength']) {
-      const reqLength = control.errors['minlength'].requiredLength;
-      return `Ingresa al menos ${reqLength} caracteres.`;
-    }
-    return 'Verifica el formato ingresado.';
-  }
-
-  onSubmit(): void {
+  guardarSede(): void {
     if (this.sedeForm.invalid) {
       this.sedeForm.markAllAsTouched();
       return;
     }
 
-    const raw = this.sedeForm.getRawValue();
-    const payload: SedeRequest = {
-      nombre: raw.nombre.trim(),
-      direccion: raw.direccion.trim(),
-      departamento: raw.departamento.trim(),
-      provincia: raw.provincia.trim(),
-      distrito: raw.distrito.trim(),
-      ubigeo: raw.ubigeo.trim(),
-      telefono: raw.telefono.trim(),
+    const { nombre, direccion, departamento, provincia, distrito, ubigeo, telefono } =
+      this.sedeForm.value;
+
+    const datosLimpios: SedeRequest = {
+      nombre: (nombre ?? '').trim(),
+      direccion: (direccion ?? '').trim(),
+      departamento: (departamento ?? '').trim(),
+      provincia: (provincia ?? '').trim(),
+      distrito: (distrito ?? '').trim(),
+      ubigeo: (ubigeo ?? '').trim(),
+      telefono: (telefono ?? '').trim(),
     };
 
-    this.saveSede.emit(payload);
+    if (this.sedeEditar) {
+      const cambios: Partial<SedeRequest> = {};
+
+      (Object.keys(datosLimpios) as (keyof SedeRequest)[]).forEach((key) => {
+        const valorOriginal = String(this.sedeEditar[key] ?? '').trim();
+        if (datosLimpios[key] !== valorOriginal) {
+          cambios[key] = datosLimpios[key];
+        }
+      });
+
+      if (Object.keys(cambios).length === 0) {
+        this.toast.info(
+          'Sin cambios detectados',
+          'No has modificado ningún dato de la sucursal.'
+        );
+        return;
+      }
+
+      this.isSaving = true;
+      this.sedesService.updateSede(this.sedeEditar.id, cambios).subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.toast.success(
+            'Sucursal actualizada',
+            `Los datos de "${datosLimpios.nombre}" se guardaron correctamente.`
+          );
+          this.sedeCreada.emit();
+          this.cerrar();
+          this.limpiarCampos();
+        },
+        error: (err) => {
+          this.isSaving = false;
+          this.toast.error(
+            'Error al actualizar',
+            err.error?.message || 'No se pudieron guardar los cambios de la sede.'
+          );
+        },
+      });
+    } else {
+      this.isSaving = true;
+      this.sedesService.create(datosLimpios).subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.toast.success(
+            'Sede registrada',
+            `La sucursal "${datosLimpios.nombre}" ya está disponible en la red.`
+          );
+          this.sedeCreada.emit();
+          this.cerrar();
+          this.limpiarCampos();
+        },
+        error: (err) => {
+          this.isSaving = false;
+          this.toast.error(
+            'No se pudo registrar',
+            err.error?.message || 'Ocurrió un problema al registrar la nueva sede.'
+          );
+        },
+      });
+    }
+  }
+
+  limpiarCampos(): void {
+    this.sedeForm.reset({
+      nombre: '',
+      telefono: '',
+      ubigeo: '',
+      departamento: '',
+      provincia: '',
+      distrito: '',
+      direccion: '',
+    });
   }
 }

@@ -9,7 +9,7 @@
       </div>
       <div class="headline-row">
         <h1>Sedes y Sucursales</h1>
-        <span class="summary-counter">{{ totalActivas() }} de {{ sedes().length }} operativas</span>
+        <span class="summary-counter">{{ totalActivas }} de {{ listaSedes.length }} operativas</span>
       </div>
       <p class="subtitle">
         Directorio oficial de establecimientos farmacéuticos, jurisdicción geográfica y líneas de contacto.
@@ -17,7 +17,7 @@
     </div>
 
     <div class="actions-block">
-      <button type="button" class="btn-primary-corp" (click)="onNewSede()">
+      <button type="button" class="btn-primary-corp" (click)="abrirModal()">
         <span class="material-symbols-rounded">add</span>
         <span>Registrar sede</span>
       </button>
@@ -25,7 +25,7 @@
   </header>
 
   <app-data-table
-    [data]="filteredSedes()"
+    [data]="sedesFiltradas"
     [columns]="columns"
     [actions]="actions"
     [searchableKeys]="['ubigeo', 'nombre', 'direccion', 'departamento', 'provincia', 'distrito', 'telefono']"
@@ -34,33 +34,23 @@
     emptySubtitle="No existen establecimientos que coincidan con el filtro aplicado."
     (actionClick)="onTableAction($event)">
     <div table-filters class="segmented-control">
-      <button
-        type="button"
-        [class.active]="statusFilter() === 'Todas'"
-        (click)="setStatusFilter('Todas')">
-        Todas
-        <span class="count-pill">{{ sedes().length }}</span>
+      <button type="button" [class.active]="filtroEstado === 'Todas'" (click)="filtroEstado = 'Todas'">
+        Todas <span class="count-pill">{{ listaSedes.length }}</span>
       </button>
-      <button
-        type="button"
-        [class.active]="statusFilter() === 'Activa'"
-        (click)="setStatusFilter('Activa')">
-        Operativas 
+      <button type="button" [class.active]="filtroEstado === 'Activa'" (click)="filtroEstado = 'Activa'">
+        Operativas
       </button>
-      <button
-        type="button"
-        [class.active]="statusFilter() === 'Inactiva'"
-        (click)="setStatusFilter('Inactiva')">
+      <button type="button" [class.active]="filtroEstado === 'Inactiva'" (click)="filtroEstado = 'Inactiva'">
         Inactivas
       </button>
     </div>
   </app-data-table>
 
-  @if (isModalOpen()) {
+  @if (isModalOpenAgregar) {
     <app-sede-form-modal
-      [sedeToEdit]="selectedSede()"
-      (closeModal)="onCloseModal()"
-      (saveSede)="onSaveSede($event)"
+      [sedeEditar]="sedeSeleccionadaParaEditar"
+      (closeModal)="isModalOpenAgregar = false"
+      (sedeCreada)="onSedeCreada()"
     />
   }
 

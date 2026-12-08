@@ -1,192 +1,162 @@
-<div class="modal-backdrop" (click)="onBackdropClick($event)" role="dialog" aria-modal="true">
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
   <div class="modal-dialog">
     
     <header class="modal-header">
       <div class="header-identity">
         <div class="header-badge">
           <span class="material-symbols-rounded filled">
-            {{ sedeToEdit() ? 'edit_location_alt' : 'add_business' }}
+            {{ sedeEditar ? 'edit_location_alt' : 'add_business' }}
           </span>
-        </div>
+        </div> 
         <div>
           <span class="modal-kicker">DIRECTORIO DE RED FARMACÉUTICA</span>
-          <h2>{{ sedeToEdit() ? 'Editar Sucursal' : 'Registrar Nueva Sede' }}</h2>
+          <h2>{{ sedeEditar ? 'Editar Sucursal' : 'Registrar Nueva Sede' }}</h2>
+          <span>{{sedeEditar.id}}</span>
         </div>
       </div>
 
-      <button
-        type="button"
-        class="close-modal-btn"
-        (click)="closeModal.emit()"
-        [disabled]="isSaving()"
-        title="Cerrar ventana (Esc)"
-        aria-label="Cerrar modal">
+      <button type="button" class="close-modal-btn" (click)="cerrar()" [disabled]="isSaving">
         <span class="material-symbols-rounded">close</span>
       </button>
     </header>
 
-    <form class="modal-form" [formGroup]="sedeForm" (ngSubmit)="onSubmit()">
+    <form class="modal-form" [formGroup]="sedeForm" (ngSubmit)="guardarSede()">
       <div class="modal-body">
         
+        <!-- IDENTIFICACIÓN Y CONTACTO -->
         <section class="form-section">
           <div class="section-heading">
             <span class="step-index">01</span>
             <div>
               <h3>Identificación y Contacto</h3>
-              <p>Nombre oficial con el que operará la sucursal en boletas, facturas y reportes.</p>
+              <p>Nombre oficial con el que operará la sucursal y teléfono de atención.</p>
             </div>
           </div>
 
           <div class="fields-grid two-cols-asymmetric">
             <div class="field-unit">
               <label for="nombre">Nombre de la sede <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('nombre')">
+              <div class="input-frame" [class.error]="campoInvalido('nombre')">
                 <span class="material-symbols-rounded prefix-icon">storefront</span>
-                <input
-                  id="nombre"
-                  type="text"
-                  formControlName="nombre"
-                  placeholder="Ej. Sede Central - Trujillo"
-                  autofocus/>
+                <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Sede Central - Trujillo" />
               </div>
-              @if (hasError('nombre')) {
-                <div class="error-callout" role="alert">
+              @if (campoInvalido('nombre')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('nombre') }}</span>
+                  <span>Este campo es obligatorio.</span>
                 </div>
               }
             </div>
 
             <div class="field-unit">
-              <label for="telefono">Teléfono de atención <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('telefono')">
+              <label for="telefono">Teléfono</label>
+              <div class="input-frame" [class.error]="campoInvalido('telefono')">
                 <span class="material-symbols-rounded prefix-icon">call</span>
-                <input
+                <input 
                   id="telefono"
                   type="text"
                   formControlName="telefono"
-                  placeholder="Ej. (044) 241-890"
-                  class="tabular-input"/>
+                  maxlength="9"
+                  inputmode="numeric"
+                  placeholder="Ej. 987654321"/>
               </div>
-              @if (hasError('telefono')) {
-                <div class="error-callout" role="alert">
+
+              @if (campoInvalido('telefono')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('telefono') }}</span>
+                  <span>El teléfono debe contener exactamente 9 dígitos numéricos.</span>
                 </div>
               }
             </div>
           </div>
         </section>
 
+        <!-- JURISDICCIÓN GEOGRÁFICA -->
         <section class="form-section">
           <div class="section-heading">
             <span class="step-index">02</span>
             <div>
               <h3>Jurisdicción Geográfica y Ubigeo</h3>
-              <p>Código oficial INEI de 6 dígitos requerido para validación tributaria y sunat.</p>
+              <p>Código oficial INEI de 6 dígitos y ubicación política.</p>
             </div>
           </div>
 
           <div class="fields-grid four-cols-geo">
             <div class="field-unit">
-              <label for="ubigeo">Código Ubigeo <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('ubigeo')">
+              <label for="ubigeo">Ubigeo <span class="req">*</span></label>
+              <div class="input-frame" [class.error]="campoInvalido('ubigeo')">
                 <span class="material-symbols-rounded prefix-icon">pin</span>
-                <input
-                  id="ubigeo"
-                  type="text"
-                  maxlength="6"
-                  formControlName="ubigeo"
-                  placeholder="130101"
-                  class="mono-input"/>
+                <input id="ubigeo" type="text" maxlength="6" formControlName="ubigeo" placeholder="130101" class="mono-input" />
               </div>
-              @if (hasError('ubigeo')) {
-                <div class="error-callout" role="alert">
+              @if (campoInvalido('ubigeo')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('ubigeo') }}</span>
+                  <span>Obligatorio (6 dígitos).</span>
                 </div>
               }
             </div>
 
             <div class="field-unit">
               <label for="departamento">Departamento <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('departamento')">
-                <input
-                  id="departamento"
-                  type="text"
-                  formControlName="departamento"
-                  placeholder="La Libertad"
-                  class="no-icon"/>
+              <div class="input-frame" [class.error]="campoInvalido('departamento')">
+                <input id="departamento" type="text" formControlName="departamento" class="no-icon" />
               </div>
-              @if (hasError('departamento')) {
-                <div class="error-callout" role="alert">
+              @if (campoInvalido('departamento')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('departamento') }}</span>
+                  <span>Obligatorio.</span>
                 </div>
               }
             </div>
 
             <div class="field-unit">
               <label for="provincia">Provincia <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('provincia')">
-                <input
-                  id="provincia"
-                  type="text"
-                  formControlName="provincia"
-                  placeholder="Trujillo"
-                  class="no-icon"/>
+              <div class="input-frame" [class.error]="campoInvalido('provincia')">
+                <input id="provincia" type="text" formControlName="provincia" class="no-icon" />
               </div>
-              @if (hasError('provincia')) {
-                <div class="error-callout" role="alert">
+              @if (campoInvalido('provincia')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('provincia') }}</span>
+                  <span>Obligatorio.</span>
                 </div>
               }
             </div>
 
             <div class="field-unit">
               <label for="distrito">Distrito <span class="req">*</span></label>
-              <div class="input-frame" [class.error]="hasError('distrito')">
-                <input
-                  id="distrito"
-                  type="text"
-                  formControlName="distrito"
-                  placeholder="Ej. Víctor Larco"
-                  class="no-icon"/>
+              <div class="input-frame" [class.error]="campoInvalido('distrito')">
+                <input id="distrito" type="text" formControlName="distrito" placeholder="Ej. Víctor Larco" class="no-icon" />
               </div>
-              @if (hasError('distrito')) {
-                <div class="error-callout" role="alert">
+              @if (campoInvalido('distrito')) {
+                <div class="error-callout">
                   <span class="material-symbols-rounded">error</span>
-                  <span>{{ getErrorMessage('distrito') }}</span>
+                  <span>Obligatorio.</span>
                 </div>
               }
             </div>
           </div>
         </section>
 
+        <!-- DIRECCIÓN -->
         <section class="form-section no-border">
           <div class="section-heading">
             <span class="step-index">03</span>
             <div>
               <h3>Dirección del Establecimiento</h3>
-              <p>Especifica avenida o jirón, numeración exacta y referencia de ubicación.</p>
+              <p>Avenida o jirón, numeración exacta y referencia.</p>
             </div>
           </div>
 
           <div class="field-unit">
             <label for="direccion">Dirección completa <span class="req">*</span></label>
-            <div class="input-frame" [class.error]="hasError('direccion')">
+            <div class="input-frame" [class.error]="campoInvalido('direccion')">
               <span class="material-symbols-rounded prefix-icon">location_on</span>
-              <input
-                id="direccion"
-                type="text"
-                formControlName="direccion"
-                placeholder="Ej. Jr. Pizarro 542, Centro Histórico (Frente a Plazuela)"/>
+              <input id="direccion" type="text" formControlName="direccion" placeholder="Ej. Jr. Pizarro 542, Centro Histórico" />
             </div>
-            @if (hasError('direccion')) {
-              <div class="error-callout" role="alert">
+            @if (campoInvalido('direccion')) {
+              <div class="error-callout">
                 <span class="material-symbols-rounded">error</span>
-                <span>{{ getErrorMessage('direccion') }}</span>
+                <span>Este campo es obligatorio.</span>
               </div>
             }
           </div>
@@ -195,27 +165,16 @@
       </div>
 
       <footer class="modal-footer">
-        <span class="required-legend">
-          <span class="req">*</span> Campos obligatorios para habilitar la sede
-        </span>
+        <span class="required-legend"><span class="req">*</span> Campos obligatorios</span>
 
         <div class="footer-buttons">
-          <button
-            type="button"
-            class="btn-cancel"
-            (click)="closeModal.emit()"
-            [disabled]="isSaving()">
+          <button type="button" class="btn-cancel" (click)="cerrar()" [disabled]="isSaving">
             Cancelar
           </button>
-
-          <button type="submit" class="btn-save" [disabled]="isSaving()">
-            @if (isSaving()) {
-              <span class="spinner-dot"></span>
-              <span>Guardando sede...</span>
-            } @else {
-              <span class="material-symbols-rounded">check_circle</span>
-              <span>{{ sedeToEdit() ? 'Guardar cambios' : 'Registrar sede' }}</span>
-            }
+ 
+          <button type="submit" class="btn-save" [disabled]="isSaving">
+            <span class="material-symbols-rounded">check_circle</span>
+            <span>{{ isSaving ? 'Guardando...' : (sedeEditar ? 'Guardar cambios' : 'Registrar sede') }}</span>
           </button>
         </div>
       </footer>

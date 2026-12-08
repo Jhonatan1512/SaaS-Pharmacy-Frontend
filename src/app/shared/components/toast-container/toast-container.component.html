@@ -1,0 +1,29 @@
+<div class="toast-viewport" aria-live="polite" aria-atomic="true">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <article class="toast-card" [attr.data-type]="toast.type" role="status">
+      <div class="toast-icon-box">
+        <span class="material-symbols-rounded filled">{{ getIcon(toast.type) }}</span>
+      </div>
+
+      <div class="toast-content">
+        <strong class="toast-title">{{ toast.title }}</strong>
+        <p class="toast-message">{{ toast.message }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="toast-close"
+        (click)="toastService.dismiss(toast.id)"
+        title="Cerrar notificación"
+        aria-label="Cerrar notificación"
+      >
+        <span class="material-symbols-rounded">close</span>
+      </button>
+
+      <div
+        class="toast-progress"
+        [style.animation-duration.ms]="toast.duration"
+      ></div>
+    </article>
+  }
+</div>
