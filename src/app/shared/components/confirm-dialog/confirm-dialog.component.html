@@ -1,0 +1,32 @@
+@if (dialog.state(); as data) {
+  <div class="confirm-backdrop" (click)="onBackdropClick($event)" role="alertdialog" aria-modal="true">
+    <div class="confirm-card" [attr.data-tone]="data.tone">
+      
+      <div class="confirm-body">
+        <div class="confirm-icon-ring">
+          <span class="material-symbols-rounded filled">{{ data.icon }}</span>
+        </div>
+
+        <div class="confirm-texts">
+          <h3>{{ data.title }}</h3>
+          <p>{{ data.message }}</p>
+        </div>
+      </div>
+
+      <footer class="confirm-footer">
+        <button type="button" class="btn-abort" (click)="dialog.respond(false)">
+          {{ data.cancelLabel }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-confirm"
+          [attr.data-tone]="data.tone"
+          (click)="dialog.respond(true)">
+          {{ data.confirmLabel }}
+        </button>
+      </footer>
+
+    </div>
+  </div>
+}

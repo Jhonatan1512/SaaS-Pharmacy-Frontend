@@ -1,9 +1,11 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
-import { TableAction, TableColumn } from '../../../shared/components/data-table/data-table.model';
 import { SedeFormModalComponent } from '../components/sede-form-modal/sede-form-modal.component';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { SedeServiceService } from '../services/sede.service.service';
+import { SEDE_SEARCHABLE_KEYS, SEDE_TABLE_ACTIONS, SEDE_TABLE_COLUMNS } from '../config/sede-table.config';
+import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
   selector: 'app-sedes-list',
@@ -11,36 +13,20 @@ import { SedeServiceService } from '../services/sede.service.service';
   imports: [CommonModule, DataTableComponent, SedeFormModalComponent],
   templateUrl: './sedes-list.component.html',
   styleUrl: './sedes-list.component.css',
-})
+})  
 export class SedesListComponent implements OnInit {
   private sedesService = inject(SedeServiceService);
+  private confirmDialog = inject(ConfirmDialogService);
+  private toast = inject(ToastService);
 
-  listaSedes: any[] = [];
+  readonly columns = SEDE_TABLE_COLUMNS;
+  readonly actions = SEDE_TABLE_ACTIONS;
+  readonly searchableKeys = SEDE_SEARCHABLE_KEYS;
+
+  listaSedes: any[] = []; 
   filtroEstado: 'Todas' | 'Activa' | 'Inactiva' = 'Todas';
   isModalOpenAgregar: boolean = false;
   sedeSeleccionadaParaEditar: any = null;
-
-  columns: TableColumn[] = [
-    { key: 'ubigeo', label: 'Ubigeo', type: 'code', width: '105px' },
-    { key: 'nombre', label: 'Sucursal', type: 'stack', subKey: 'direccion' },
-    { key: 'distrito', label: 'Jurisdicción', type: 'stack', subKey: 'ubicacionGeografica' },
-    { key: 'telefono', label: 'Teléfono', type: 'text', width: '150px' },
-    {
-      key: 'estadoTexto',
-      label: 'Estado',
-      type: 'badge',
-      width: '130px',
-      badgeMap: {
-        Activa: { label: 'Operativa', tone: 'success' },
-        Inactiva: { label: 'Inactiva', tone: 'neutral' },
-      },
-    },    
-  ];
-
-  actions: TableAction[] = [
-    { id: 'edit', label: 'Editar sede', icon: 'edit', tone: 'neutral' },
-    { id: 'toggle', label: 'Cambiar disponibilidad', icon: 'block', tone: 'danger' },
-  ];
 
   ngOnInit(): void {
     this.obtenerSedes();
@@ -52,7 +38,7 @@ export class SedesListComponent implements OnInit {
         this.listaSedes = data.map((s) => ({
           ...s,
           ubicacionGeografica: `${s.departamento} / ${s.provincia} / ${s.distrito}`,
-          estadoTexto: s.activo === false ? 'Inactiva' : 'Activa',
+          estadoTexto: s.activa === false ? 'Inactiva' : 'Activa',
         }));
       },
       error: (err) => {
@@ -74,7 +60,7 @@ export class SedesListComponent implements OnInit {
     this.sedeSeleccionadaParaEditar = null;
     this.isModalOpenAgregar = true;
   }
-
+ 
   abrirModalEditar(sede: any): void {
     this.sedeSeleccionadaParaEditar = sede;
     this.isModalOpenAgregar = true;
@@ -88,6 +74,40 @@ export class SedesListComponent implements OnInit {
   onTableAction(event: { actionId: string; row: any }): void {
     if (event.actionId === 'edit') {
       this.abrirModalEditar(event.row);
+    } else if (event.actionId === 'toggle'){
+      this.confirmarCambioEstado(event.row);
     }
+  }
+
+  async confirmarCambioEstado(sede: any): Promise<void> {
+    const estaActiva = sede.estadoTexto === 'Activa';
+
+    const confirmado = await this.confirmDialog.confirm({
+      title: estaActiva ? 'Desactivar sucursal' : 'Activar sucursal',
+      message: estaActiva
+        ? `¿Estás seguro de desactivar "${sede.nombre}"? Dejará de estar disponible para operaciones y ventas.`
+        : `¿Deseas volver a activar "${sede.nombre}" para habilitar sus operaciones?`,
+      confirmLabel: estaActiva ? 'Sí, desactivar' : 'Sí, activar',
+      tone: estaActiva ? 'danger' : 'primary',
+      icon: estaActiva ? 'block' : 'check_circle',
+    });
+
+    if (!confirmado) return;
+
+    this.sedesService.toggleEstadoSede(sede.id).subscribe({
+      next: () => {
+        this.toast.success(
+          estaActiva ? 'Sucursal desactivada' : 'Sucursal activada',
+          `La sede "${sede.nombre}" ahora figura como ${estaActiva ? 'Inactiva' : 'Operativa'}.`
+        );
+        this.obtenerSedes();
+      },
+      error: (err) => {
+        this.toast.error(
+          'No se pudo cambiar el estado',
+          err.error?.message || 'Ocurrió un error al actualizar la disponibilidad de la sede.'
+        );
+      },
+    });
   }
 }

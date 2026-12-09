@@ -1,0 +1,74 @@
+<section class="page-wrapper">
+  
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Administración</span>
+        <span class="sep">/</span>
+        <span class="current">Usuarios</span>
+      </div>
+      <div class="headline-row">
+        <h1>Personal</h1>
+        <span class="summary-counter">{{ totalActivos }} de {{ listaUsuarios.length }} activos</span>
+      </div>
+      <p class="subtitle">
+        Gestión de colaboradores, roles operativos, credenciales de acceso y asignación por sucursal.
+      </p>
+    </div>
+
+    <div class="actions-block">
+      <button type="button" class="btn-primary-corp" (click)="abrirModal()">
+        <span class="material-symbols-rounded">person_add</span>
+        <span>Registrar usuario</span>
+      </button>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="usuariosFiltrados"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por DNI, nombre, correo, rol o sede..."
+    emptyTitle="Sin usuarios registrados"
+    emptySubtitle="No existen colaboradores que coincidan con el filtro aplicado."
+    (actionClick)="onTableAction($event)">
+
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Todos'"
+        (click)="filtroEstado = 'Todos'">
+        Todos <span class="count-pill">{{ listaUsuarios.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Activo'"
+        (click)="filtroEstado = 'Activo'">
+        Activos
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Inactivo'"
+        (click)="filtroEstado = 'Inactivo'">
+        Inactivos
+      </button>
+    </div>
+  </app-data-table>
+
+  @if (isModalAgregarOpen) {
+    <app-usuario-form-modal      
+      [usuarioEditar]="usuarioSeleccionadoParaEditar"
+      (closeModal)="closeModal()"
+      (usuarioGuardado)="onUsuarioGuardado()"      
+    />
+  }
+
+  @if (isModalPasswordOpen) {
+    <app-usuario-password-modal
+      [usuario]="usuarioSeleccionadoPassword"
+      (closeModal)="closeModalPassword()"
+    />
+  }
+
+</section>

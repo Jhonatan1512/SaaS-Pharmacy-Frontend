@@ -1,0 +1,102 @@
+<div class="lookup-wrapper">
+  <label class="lookup-label">
+    {{ label }}
+    @if (required) {
+      <span class="req">*</span>
+    }
+  </label>
+
+  @if (selectedItem) {
+    <div class="selected-card">
+      <div class="selected-info">
+        <span class="material-symbols-rounded selected-icon">storefront</span>
+        <div>
+          <div class="selected-top">
+            @if (selectedItem.code) {
+              <span class="code-pill">{{ selectedItem.code }}</span>
+            }
+            <strong>{{ selectedItem.title }}</strong>
+          </div>
+          @if (selectedItem.subtitle) {
+            <span class="selected-sub">{{ selectedItem.subtitle }}</span>
+          }
+        </div>
+      </div>
+
+      <button type="button" class="btn-change" (click)="clearSelection()">
+        <span class="material-symbols-rounded">swap_horiz</span>
+        <span>Cambiar</span>
+      </button>
+    </div>
+  } @else {
+    <div class="lookup-bar" [class.error]="hasError">
+      <span class="material-symbols-rounded search-icon">search</span>
+      <input
+        type="text"
+        [value]="searchTerm()"
+        (input)="onSearchInput($event)"
+        [placeholder]="placeholder"/>
+      <button
+        type="button"
+        class="btn-consult"
+        [disabled]="isLoading"
+        (click)="onConsultClick()">
+        <span class="material-symbols-rounded">
+          {{ isLoading ? 'sync' : 'travel_explore' }}
+        </span>
+        <span>{{ isLoading ? 'Consultando...' : consultButtonLabel }}</span>
+      </button>
+    </div>
+
+    @if (isPanelOpen()) {
+      <div class="results-panel">
+        <div class="panel-header">
+          <span>
+            @if (isLoading) {
+              Buscando registros disponibles...
+            } @else {
+              {{ filteredItems().length }} resultados disponibles
+            }
+          </span>
+          <button type="button" class="close-panel" (click)="isPanelOpen.set(false)">
+            Cerrar
+          </button>
+        </div>
+
+        @if (isLoading) {
+          <div class="panel-loading">
+            <span class="material-symbols-rounded spin">progress_activity</span>
+            <span>Cargando catálogo desde el servidor...</span>
+          </div>
+        } @else {
+          <ul class="results-list">
+            @for (item of filteredItems(); track item.id) {
+              <li (click)="select(item)">
+                <div class="item-main">
+                  @if (item.code) {
+                    <span class="code-pill">{{ item.code }}</span>
+                  }
+                  <span class="item-title">{{ item.title }}</span>
+                </div>
+                @if (item.subtitle) {
+                  <span class="item-sub">{{ item.subtitle }}</span>
+                }
+              </li>
+            } @empty {
+              <li class="empty-item">
+                No se encontraron coincidencias. Presiona "{{ consultButtonLabel }}" para actualizar.
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  }
+
+  @if (hasError && !selectedItem) {
+    <div class="error-callout">
+      <span class="material-symbols-rounded">error</span>
+      <span>{{ errorMessage }}</span>
+    </div>
+  }
+</div>

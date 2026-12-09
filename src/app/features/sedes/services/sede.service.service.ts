@@ -23,4 +23,12 @@ export class SedeServiceService {
     return this.http.put(`${this.endpoint}/sede/update-sede/${id}`, payload);
   }
 
+  toggleEstadoSede(id: string): Observable<any>{
+    return this.http.patch(`${this.endpoint}/sede/update-estado/${id}`, null);
+  }
+
+  sedesActivas(): Observable<any[]>{
+    return this.http.get<any[]>(`${this.endpoint}/sede/sedes-activas`);
+  }
+
 }

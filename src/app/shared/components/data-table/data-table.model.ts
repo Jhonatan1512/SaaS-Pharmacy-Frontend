@@ -8,11 +8,16 @@ export interface TableColumn<T = any> {
   badgeMap?: Record<string, { label: string; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }>;
   align?: 'left' | 'center' | 'right';
   width?: string;
-}
+} 
+
+export type ActionTone = 'neutral' | 'primary' | 'success' | 'danger' | 'warning';
 
 export interface TableAction<T = any> {
   id: string;
   label: string;
   icon: string;
-  tone?: 'primary' | 'neutral' | 'danger';
+  tone?: ActionTone;
+  labelFn?: (row: T) => string;
+  iconFn?: (row: T) => string;
+  toneFn?: (row: T) => ActionTone;
 }

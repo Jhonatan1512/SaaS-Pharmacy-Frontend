@@ -1,0 +1,102 @@
+<app-form-modal-shell
+  [kicker]="kicker"
+  [title]="title"
+  [icon]="icon"
+  [submitLabel]="submitLabel"
+  [isSaving]="isSaving"
+  [maxWidth]="maxWidth"
+  (closeModal)="closeModal.emit()"
+  (submitForm)="onSubmit()">
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-sections-wrap">
+    @for (section of sections; track section.title; let last = $last) {
+      <section class="form-section" [class.no-border]="last">
+        <div class="section-heading">
+          @if (section.step) {
+            <span class="step-index">{{ section.step }}</span>
+          }
+          <div>
+            <h3>{{ section.title }}</h3>
+            @if (section.description) {
+              <p>{{ section.description }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="grid-12">
+          @for (field of section.fields; track field.name) {
+            <div class="field-unit" [attr.data-span]="field.colSpan || 12">
+              @if (field.type === 'lookup') {
+                <app-entity-lookup-field
+                  [label]="field.label"
+                  [placeholder]="field.placeholder || 'Escribe para filtrar o presiona Consultar...'"
+                  [consultButtonLabel]="field.consultButtonLabel || 'Consultar'"
+                  [required]="!!field.required"
+                  [items]="field.lookupItems || []"
+                  [isLoading]="!!field.isLoadingLookup"
+                  [selectedItem]="field.selectedLookupItem || null"
+                  [hasError]="campoInvalido(field.name)"
+                  [errorMessage]="getErrorMessage(field)"
+                  (requestLoad)="lookupConsult.emit({ fieldName: field.name, query: $event })"
+                  (itemSelected)="onLookupSelect(field, $event)"/>
+
+              } @else {
+                <label [for]="field.name">
+                  {{ field.label }}
+                  @if (field.required) {
+                    <span class="req">*</span>
+                  }
+                </label>
+
+                <div class="input-frame" [class.error]="campoInvalido(field.name)">
+                  @if (field.icon) {
+                    <span class="material-symbols-rounded prefix-icon">{{ field.icon }}</span>
+                  }
+
+                  @switch (field.type) {
+                    @case ('select') {
+                      <select
+                        [id]="field.name"
+                        [formControlName]="field.name"
+                        [class.no-icon]="!field.icon">
+                        <option value="" disabled>{{ field.placeholder || 'Selecciona una opción...' }}</option>
+                        @for (opt of field.options; track opt.value) {
+                          <option [ngValue]="opt.value">{{ opt.label }}</option>
+                        }
+                      </select>
+                    }
+                    @case ('textarea') {
+                      <textarea
+                        [id]="field.name"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [class.no-icon]="!field.icon"
+                        rows="3"></textarea>
+                    }
+                    @default {
+                      <input
+                        [id]="field.name"
+                        [type]="field.type || 'text'"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [attr.maxlength]="field.maxLength || null"
+                        [class.no-icon]="!field.icon"
+                        [class.mono-input]="field.mono"/>
+                    }
+                  }
+                </div>
+
+                @if (campoInvalido(field.name)) {
+                  <div class="error-callout">
+                    <span class="material-symbols-rounded">error</span>
+                    <span>{{ getErrorMessage(field) }}</span>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </form>
+</app-form-modal-shell> 

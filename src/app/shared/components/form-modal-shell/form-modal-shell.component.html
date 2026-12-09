@@ -1,0 +1,53 @@
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-dialog" [style.max-width]="maxWidth">
+    
+    <header class="modal-header">
+      <div class="header-identity">
+        <div class="header-badge">
+          <span class="material-symbols-rounded filled">{{ icon }}</span>
+        </div>
+        <div>
+          <span class="modal-kicker">{{ kicker }}</span>
+          <h2>{{ title }}</h2>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="close-modal-btn"
+        (click)="closeModal.emit()"
+        [disabled]="isSaving"
+        title="Cerrar (Esc)">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <ng-content></ng-content>
+    </div>
+
+    <footer class="modal-footer">
+      <span class="required-legend"><span class="req">*</span> Campos obligatorios</span>
+
+      <div class="footer-buttons">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeModal.emit()"
+          [disabled]="isSaving">
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="btn-save"
+          (click)="submitForm.emit()"
+          [disabled]="isSaving">
+          <span class="material-symbols-rounded">check_circle</span>
+          <span>{{ isSaving ? savingLabel : submitLabel }}</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+</div>

@@ -73,7 +73,7 @@ export class SidebarComponent {
     },
     {
       id: 'admin',
-      title: 'Administración',
+      title: 'Administración de Personal',
       icon: 'admin_panel_settings',
       roles: ['Gerente'],
       items: [

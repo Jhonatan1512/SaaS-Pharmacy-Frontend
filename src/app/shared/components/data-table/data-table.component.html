@@ -83,15 +83,18 @@
                     <button
                       type="button"
                       class="tool-btn"
-                      [attr.data-tone]="act.tone || 'neutral'"
-                      [title]="act.label"
+                      [attr.data-tone]="act.toneFn ? act.toneFn(row) : (act.tone || 'neutral')"
+                      [title]="act.labelFn ? act.labelFn(row) : act.label"
                       (click)="emitAction(act.id, row)">
-                      <span class="material-symbols-rounded">{{ act.icon }}</span>
+                      <span class="material-symbols-rounded">
+                        {{ act.iconFn ? act.iconFn(row) : act.icon }}
+                      </span>
                     </button>
                   }
                 </div>
               </td>
             }
+            
           </tr>
         } @empty {
           <tr>

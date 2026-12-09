@@ -23,12 +23,12 @@
       </button>
     </div>
   </header>
-
+ 
   <app-data-table
     [data]="sedesFiltradas"
     [columns]="columns"
     [actions]="actions"
-    [searchableKeys]="['ubigeo', 'nombre', 'direccion', 'departamento', 'provincia', 'distrito', 'telefono']"
+    [searchableKeys]="searchableKeys"
     searchPlaceholder="Buscar por ubigeo, nombre, dirección o distrito..."
     emptyTitle="Sin sedes registradas"
     emptySubtitle="No existen establecimientos que coincidan con el filtro aplicado."
