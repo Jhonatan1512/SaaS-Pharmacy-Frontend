@@ -8,6 +8,7 @@ export type FormFieldType =
   | 'select'
   | 'textarea'
   | 'date'
+  | 'checkbox'
   | 'lookup';
 
 export interface SelectOption {
@@ -51,11 +52,20 @@ export interface FormFieldConfig {
 
   matchField?: string;
   matchMessage?: string;
+
+  visibleWhen?: {
+    field: string;
+    equals: any;
+  };
 }
 
 export interface FormSectionConfig {
   step?: string;
   title: string;
   description?: string;
+  infoCallout?: {
+    title: string;
+    items: string[];
+  };
   fields: FormFieldConfig[];
 }

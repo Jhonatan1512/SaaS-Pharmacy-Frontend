@@ -26,10 +26,10 @@ export function createUserFormSections(): FormSectionConfig[] {
           colSpan: 6,
         },
         {
-          name: 'numeroDocumento',
+          name: 'numeroDoc',
           label: 'Número de documento',
           placeholder: 'Ej. 72489103',
-          icon: 'pin',
+          icon: 'pin', 
           required: true,
           pattern: /^[a-zA-Z0-9]{6,12}$/,
           patternMessage: 'Ingresa entre 8 y 11 dígitos numéricos.',

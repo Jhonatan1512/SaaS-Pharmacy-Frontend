@@ -1,0 +1,71 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Abastecimiento</span>
+        <span class="sep">/</span>
+        <span class="current">Almacén Central</span>
+      </div>
+      <div class="headline-row">
+        <h1>Inventario Almacén Central</h1>
+        <span class="summary-counter">{{ totalUnidadesFisicas }} unidades en custodia</span>
+      </div>
+      <p class="subtitle">
+        Existencias físicas por lote en sede matriz, control de mínimos y registro unificado de nuevos ingresos.
+      </p>
+    </div>
+
+    <div class="actions-block">
+      <button type="button" class="btn-primary-corp" (click)="abrirModalIngreso()">
+        <span class="material-symbols-rounded">inventory_2</span>
+        <span>Registrar ingreso / lote</span>
+      </button>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="inventarioFiltrado"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por lote, nombre comercial o principio activo..."
+    emptyTitle="Almacén central sin existencias"
+    emptySubtitle="Presiona 'Registrar ingreso / lote' para dar de alta un producto y su lote inicial."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="filtroStock === 'Todos'"
+        (click)="filtroStock = 'Todos'">
+        Todos <span class="count-pill">{{ listaInventario.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroStock === 'Optimo'"
+        (click)="filtroStock = 'Optimo'">
+        Óptimo
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroStock === 'StockBajo'"
+        (click)="filtroStock = 'StockBajo'">
+        Stock bajo
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroStock === 'Agotado'"
+        (click)="filtroStock = 'Agotado'">
+        Agotado
+      </button>
+    </div>
+  </app-data-table>
+  
+</section>
+
+@if (isModalIngresoOpen) {
+    <app-inventario-almacen-modal
+      (closeModal)="closeModalIngreso()"
+      (ingresoRegistrado)="onIngresoRegistrado()"
+    />
+  }
+

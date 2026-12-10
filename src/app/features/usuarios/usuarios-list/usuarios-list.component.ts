@@ -4,6 +4,8 @@ import { DataTableComponent } from '../../../shared/components/data-table/data-t
 import { UsuarioFormModalComponent } from '../components/usuario-form-modal/usuario-form-modal.component';
 import { UsuarioPasswordModalComponent } from '../components/usuario-password-modal/usuario-password-modal.component';
 import { UsuarioService } from '../services/usuario.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import {
   USUARIO_SEARCHABLE_KEYS,
   USUARIO_TABLE_ACTIONS,
@@ -19,6 +21,8 @@ import {
 })
 export class UsuariosListComponent implements OnInit {
   private usuariosService = inject(UsuarioService);
+  private readonly toast = inject(ToastService);
+  private readonly dialogConfim = inject(ConfirmDialogService);
 
   readonly columns = USUARIO_TABLE_COLUMNS;
   readonly actions = USUARIO_TABLE_ACTIONS;
@@ -67,8 +71,9 @@ export class UsuariosListComponent implements OnInit {
   }
 
   abrirModalEditar(usuario: any): void {
+    console.log('Usuario recibido para editar:', usuario);
     this.usuarioSeleccionadoParaEditar = usuario;
-    this.isModalAgregarOpen = true;
+    this.isModalAgregarOpen = true; 
   }
 
   abrirModalPassword(usuario: any): void {
@@ -86,6 +91,8 @@ export class UsuariosListComponent implements OnInit {
       this.abrirModalEditar(event.row);
     } else if (event.actionId === 'password'){
       this.abrirModalPassword(event.row);
+    } else if (event.actionId === 'toggle') {
+      this.confirmarCambioEstado(event.row);
     }
   }
 
@@ -96,5 +103,37 @@ export class UsuariosListComponent implements OnInit {
   onUsuarioGuardado(): void {
     this.isModalAgregarOpen = false;
     this.obtenerUsuarios();
+  }
+
+  async confirmarCambioEstado(usuario: any): Promise<void> {
+    const estaActivo = usuario.estadoTexto === 'Activo';
+
+    const confirmado = await this.dialogConfim.confirm({
+      title: estaActivo ? 'Desactivar usuario' : 'Activar usuario',
+      message: estaActivo
+        ? `¿Estás seguro de desactivar a "${usuario.nombreCompletoRazonSocial}"? Perderá acceso inmediato al sistema.`
+        : `¿Deseas reactivar el acceso al sistema para "${usuario.nombreCompletoRazonSocial}"?`,
+      confirmLabel: estaActivo ? 'Sí, desactivar' : 'Sí, activar',
+      tone: estaActivo ? 'danger' : 'primary',
+      icon: estaActivo ? 'person_off' : 'how_to_reg',
+    });
+
+    if (!confirmado) return;
+
+    this.usuariosService.toggleEstadoUsuario(usuario.id).subscribe({
+      next: () => {
+        this.toast.success(
+          estaActivo ? 'Usuario desactivado' : 'Usuario activado',
+          `El estado de "${usuario.nombreCompletoRazonSocial}" ahora es ${estaActivo ? 'Inactivo' : 'Activo'}.`
+        );
+        this.obtenerUsuarios();
+      },
+      error: (err) => {
+        this.toast.error(
+          'No se pudo cambiar el estado',
+          err.error?.message || 'Ocurrió un error al actualizar el estado del usuario.'
+        );
+      },
+    });
   }
 }

@@ -1,0 +1,49 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Auditoría y Control</span>
+        <span class="sep">/</span>
+        <span class="current">Kardex</span>
+      </div>
+      <div class="headline-row">
+        <h1>Kardex Valorizado de Movimientos</h1>
+        <span class="summary-counter">{{ listaKardex.length }} movimientos registrados</span>
+      </div>
+      <p class="subtitle">
+        Historial inmutable de entradas, salidas por venta, traslados entre sedes y ajustes de inventario.
+      </p>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="kardexFiltrado"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por sede, código de lote, tipo de movimiento o fecha..."
+    emptyTitle="Sin movimientos registrados"
+    emptySubtitle="Los movimientos de Kardex se generan automáticamente con cada ingreso, venta o traslado."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="filtroMovimiento === 'Todos'"
+        (click)="filtroMovimiento = 'Todos'">
+        Todos <span class="count-pill">{{ listaKardex.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroMovimiento === 'INGRESO'"
+        (click)="filtroMovimiento = 'INGRESO'">
+        Ingresos
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroMovimiento === 'SALIDA'"
+        (click)="filtroMovimiento = 'SALIDA'">
+        Salidas
+      </button>
+    </div>
+  </app-data-table>
+</section>

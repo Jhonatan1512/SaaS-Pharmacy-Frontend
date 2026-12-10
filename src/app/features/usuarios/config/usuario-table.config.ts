@@ -36,7 +36,7 @@ export const USUARIO_TABLE_ACTIONS: TableAction[] = [
     icon: 'block',
     labelFn: (row) => (row.estadoTexto === 'Activo' ? 'Desactivar usuario' : 'Activar usuario'),
     iconFn: (row) => (row.estadoTexto === 'Activo' ? 'block' : 'check_circle'),
-    toneFn: (row) => (row.estadoTexto === 'Activo' ? 'danger' : 'success'),
+    toneFn: (row) => (row.estadoTexto === 'Inactivo' ? 'danger' : 'success'),
   },
 ];
 

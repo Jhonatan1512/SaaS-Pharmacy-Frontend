@@ -3,17 +3,42 @@
   [title]="title"
   [icon]="icon"
   [submitLabel]="submitLabel"
-  [isSaving]="isSaving"
   [maxWidth]="maxWidth"
+  [isSaving]="isSaving"
+  [hideFooter]="wizardMode" 
   (closeModal)="closeModal.emit()"
   (submitForm)="onSubmit()">
+  <!-- Barra de progreso por pasos -->
+  @if (wizardMode && sections.length > 1) {
+    <nav class="wizard-stepper" aria-label="Progreso del formulario">
+      @for (sec of sections; track sec.title; let i = $index) {
+        <button
+          type="button"
+          class="step-tab"
+          [class.active]="i === currentStepIndex"
+          [class.completed]="i < currentStepIndex"
+          [disabled]="i > currentStepIndex"
+          (click)="goToStep(i)">
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-sections-wrap">
-    @for (section of sections; track section.title; let last = $last) {
-      <section class="form-section" [class.no-border]="last">
+          <span class="step-num">
+            @if (i < currentStepIndex) {
+              <span class="material-symbols-rounded">check</span>
+            } @else {
+              {{ sec.step || ('0' + (i + 1)) }}
+            }
+          </span>
+          <span class="step-name">{{ sec.title }}</span>
+        </button>
+      }
+    </nav>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="dynamic-form-body">
+    @for (section of visibleSections; track section.title; let last = $last) {
+      <section class="form-section" [class.no-border]="last || wizardMode">
         <div class="section-heading">
           @if (section.step) {
-            <span class="step-index">{{ section.step }}</span>
+            <span class="step-tag">{{ section.step }}</span>
           }
           <div>
             <h3>{{ section.title }}</h3>
@@ -23,80 +48,156 @@
           </div>
         </div>
 
+        @if (section.infoCallout) {
+          <div class="section-callout">
+            <div class="callout-header">
+              <span class="material-symbols-rounded">shield_lock</span>
+              <strong>{{ section.infoCallout.title }}</strong>
+            </div>
+            <ul class="callout-list">
+              @for (item of section.infoCallout.items; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </div>
+        }
+
         <div class="grid-12">
           @for (field of section.fields; track field.name) {
-            <div class="field-unit" [attr.data-span]="field.colSpan || 12">
-              @if (field.type === 'lookup') {
-                <app-entity-lookup-field
-                  [label]="field.label"
-                  [placeholder]="field.placeholder || 'Escribe para filtrar o presiona Consultar...'"
-                  [consultButtonLabel]="field.consultButtonLabel || 'Consultar'"
-                  [required]="!!field.required"
-                  [items]="field.lookupItems || []"
-                  [isLoading]="!!field.isLoadingLookup"
-                  [selectedItem]="field.selectedLookupItem || null"
-                  [hasError]="campoInvalido(field.name)"
-                  [errorMessage]="getErrorMessage(field)"
-                  (requestLoad)="lookupConsult.emit({ fieldName: field.name, query: $event })"
-                  (itemSelected)="onLookupSelect(field, $event)"/>
+            @if (isFieldVisible(field)) {
+              <div class="field-unit" [attr.data-span]="field.colSpan || 12">
+                @if (field.type === 'lookup') {
+                  <app-entity-lookup-field
+                    [label]="field.label"
+                    [placeholder]="field.placeholder || 'Escribe para filtrar o presiona Consultar...'"
+                    [consultButtonLabel]="field.consultButtonLabel || 'Consultar'"
+                    [required]="!!field.required"
+                    [items]="field.lookupItems || []"
+                    [isLoading]="!!field.isLoadingLookup"
+                    [selectedItem]="field.selectedLookupItem || null"
+                    [hasError]="campoInvalido(field.name)"
+                    [errorMessage]="getErrorMessage(field)"
+                    (requestLoad)="lookupConsult.emit({ fieldName: field.name, query: $event })"
+                    (itemSelected)="onLookupSelect(field, $event)"/>
 
-              } @else {
-                <label [for]="field.name">
-                  {{ field.label }}
-                  @if (field.required) {
-                    <span class="req">*</span>
-                  }
-                </label>
+                } @else if (field.type === 'checkbox') {
+                  <label class="checkbox-label-spacer">{{ field.label }}</label>
+                  <label class="checkbox-card" [for]="field.name">
+                    <input
+                      [id]="field.name"
+                      type="checkbox"
+                      [formControlName]="field.name"/>
+                    <span>{{ field.placeholder || field.label }}</span>
+                  </label>
+                } @else {
+                  <label [for]="field.name">
+                    {{ field.label }}
+                    @if (field.required) {
+                      <span class="req">*</span>
+                    }
+                  </label>
 
-                <div class="input-frame" [class.error]="campoInvalido(field.name)">
-                  @if (field.icon) {
-                    <span class="material-symbols-rounded prefix-icon">{{ field.icon }}</span>
-                  }
+                  <div class="input-frame" [class.error]="campoInvalido(field.name)">
+                    @if (field.icon) {
+                      <span class="material-symbols-rounded prefix-icon">{{ field.icon }}</span>
+                    }
 
-                  @switch (field.type) {
-                    @case ('select') {
-                      <select
-                        [id]="field.name"
-                        [formControlName]="field.name"
-                        [class.no-icon]="!field.icon">
-                        <option value="" disabled>{{ field.placeholder || 'Selecciona una opción...' }}</option>
-                        @for (opt of field.options; track opt.value) {
-                          <option [ngValue]="opt.value">{{ opt.label }}</option>
+                    @switch (field.type) {
+                      @case ('select') {
+                        <select
+                          [id]="field.name"
+                          [formControlName]="field.name"
+                          [class.no-icon]="!field.icon">
+
+                          <option value="" disabled>{{ field.placeholder || 'Selecciona una opción...' }}</option>
+                          @for (opt of field.options; track opt.value) {
+                            <option [ngValue]="opt.value">{{ opt.label }}</option>
+                          }
+                        </select>
+                      }
+                      @case ('textarea') {
+                        <textarea
+                          [id]="field.name"
+                          [formControlName]="field.name"
+                          [placeholder]="field.placeholder || ''"
+                          [class.no-icon]="!field.icon"
+                          rows="3"
+                        ></textarea>
+                      }
+                      @default {
+                        <input
+                          [id]="field.name"
+                          [type]="getInputType(field)"
+                          [formControlName]="field.name"
+                          [placeholder]="field.placeholder || ''"
+                          [attr.maxlength]="field.maxLength || null"
+                          [class.no-icon]="!field.icon"
+                          [class.has-trailing-btn]="field.type === 'password'"
+                          [class.mono-input]="field.mono"/>
+
+                        @if (field.type === 'password') {
+                          <button
+                            type="button"
+                            class="trailing-eye-btn"
+                            (click)="togglePasswordVisibility(field.name)"
+                            [title]="passwordVisibility[field.name] ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                            tabindex="-1">
+
+                            <span class="material-symbols-rounded">
+                              {{ passwordVisibility[field.name] ? 'visibility_off' : 'visibility' }}
+                            </span>
+                          </button>
                         }
-                      </select>
+                      }
                     }
-                    @case ('textarea') {
-                      <textarea
-                        [id]="field.name"
-                        [formControlName]="field.name"
-                        [placeholder]="field.placeholder || ''"
-                        [class.no-icon]="!field.icon"
-                        rows="3"></textarea>
-                    }
-                    @default {
-                      <input
-                        [id]="field.name"
-                        [type]="field.type || 'text'"
-                        [formControlName]="field.name"
-                        [placeholder]="field.placeholder || ''"
-                        [attr.maxlength]="field.maxLength || null"
-                        [class.no-icon]="!field.icon"
-                        [class.mono-input]="field.mono"/>
-                    }
-                  }
-                </div>
-
-                @if (campoInvalido(field.name)) {
-                  <div class="error-callout">
-                    <span class="material-symbols-rounded">error</span>
-                    <span>{{ getErrorMessage(field) }}</span>
                   </div>
+
+                  @if (campoInvalido(field.name)) {
+                    <div class="error-callout">
+                      <span class="material-symbols-rounded">error</span>
+                      <span>{{ getErrorMessage(field) }}</span>
+                    </div>
+                  }
                 }
-              }
-            </div>
+              </div>
+            }
           }
         </div>
       </section>
     }
+
+    <!-- Controles de navegación del Wizard -->
+    @if (wizardMode) {
+      <footer class="wizard-footer">
+        <div class="wizard-status">
+          Paso <strong>{{ currentStepIndex + 1 }}</strong> de <strong>{{ sections.length }}</strong>
+        </div>
+
+        <div class="wizard-actions">
+          @if (isFirstStep) {
+            <button type="button" class="btn-wiz-secondary" (click)="closeModal.emit()">
+              Cancelar
+            </button>
+          } @else {
+            <button type="button" class="btn-wiz-secondary" (click)="prevStep()">
+              <span class="material-symbols-rounded">arrow_back</span>
+              <span>Anterior</span>
+            </button>
+          }
+
+          @if (!isLastStep) {
+            <button type="button" class="btn-wiz-primary" (click)="nextStep()">
+              <span>Siguiente</span>
+              <span class="material-symbols-rounded">arrow_forward</span>
+            </button>
+          } @else {
+            <button type="submit" class="btn-wiz-success" [disabled]="isSaving">
+              <span class="material-symbols-rounded">check_circle</span>
+              <span>{{ isSaving ? 'Registrando...' : submitLabel }}</span>
+            </button>
+          }
+        </div>
+      </footer>
+    }
   </form>
-</app-form-modal-shell> 
+</app-form-modal-shell>

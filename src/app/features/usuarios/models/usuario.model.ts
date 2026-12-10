@@ -1,7 +1,7 @@
 export interface UsuarioRequest {
   email: string;
   tipoDocumento: number;
-  numeroDocumento: string;
+  numeroDoc: string;
   nombreCompletoRazonSocial: string;
   sedeId: string;
 }

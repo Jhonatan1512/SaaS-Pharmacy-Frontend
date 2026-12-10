@@ -46,6 +46,18 @@
           <span class="material-symbols-rounded">check_circle</span>
           <span>{{ isSaving ? savingLabel : submitLabel }}</span>
         </button>
+
+        @if (!hideFooter) {
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeModal.emit()">
+              Cancelar
+            </button>
+            <button type="button" class="btn-primary" [disabled]="isSaving" (click)="submitForm.emit()">
+              <span>{{ isSaving ? 'Guardando...' : submitLabel }}</span>
+            </button>
+          </footer>
+        }
+        
       </div>
     </footer>
 

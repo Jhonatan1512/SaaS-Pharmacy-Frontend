@@ -48,7 +48,6 @@ export class UsuarioPasswordModalComponent {
           'Error al cambiar contraseña',
           err.error?.message || 'No se pudo actualizar la contraseña del usuario.'
         );
-        console.log(err);
       }
     });
   }

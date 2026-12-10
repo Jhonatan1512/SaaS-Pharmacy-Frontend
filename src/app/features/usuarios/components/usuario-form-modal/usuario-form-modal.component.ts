@@ -82,33 +82,41 @@ export class UsuarioFormModalComponent implements OnInit {
   }
 
   guardarUsuario(datos: Record<string, any>): void {
-    const payload: UsuarioRequest = {
-      email: datos['email'],
-      tipoDocumento: Number(datos['tipoDocumento']),
-      numeroDocumento: datos['numeroDocumento'],
-      nombreCompletoRazonSocial: datos['nombreCompletoRazonSocial'],
-      sedeId: datos['sedeId'],
-    };
+    const payload = datos as UsuarioRequest;
 
     this.isSaving = true;
 
-    this.usuariosService.createUser(payload).subscribe({
-      next: () => {
-        this.isSaving = false;
-        this.toast.success(
-          'Registro creado',
-          'Usuario registrado correctamente'
-        ),
-        this.usuarioGuardado.emit(),
-        this.closeModal.emit()
-      },
-      error: (err) => {
-        this.isSaving = false;
-          this.toast.error(
-            'No se pudo registrar',
-            err.error?.message || 'Ocurrió un problema al registrar el usuario.'
-          );
-      }
-    });
+    if(this.usuarioEditar){
+      this.usuariosService.updateUser(this.usuarioEditar.id, payload).subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.toast.success(
+            'Datos Actualizados',
+            'Los datos del usuarios han sido actualizados'
+          )
+          this.usuarioGuardado.emit()
+          this.closeModal.emit();
+        }
+      });
+    } else {
+      this.usuariosService.createUser(payload).subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.toast.success(
+            'Registro creado',
+            'Usuario registrado correctamente'
+          ),
+          this.usuarioGuardado.emit(),
+          this.closeModal.emit()
+        },
+        error: (err) => {
+          this.isSaving = false;
+            this.toast.error(
+              'No se pudo registrar',
+              err.error?.message || 'Ocurrió un problema al registrar el usuario.'
+            );
+        }
+      });
+    }
   }
 }

@@ -1,0 +1,49 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Catálogo Farmacéutico</span>
+        <span class="sep">/</span>
+        <span class="current">Productos</span>
+      </div>
+      <div class="headline-row">
+        <h1>Maestro de Productos</h1>
+        <span class="summary-counter">{{ totalActivos }} de {{ listaProductos.length }} activos</span>
+      </div>
+      <p class="subtitle">
+        Vademécum comercial, principios activos, precios fraccionados y control sanitario. Los nuevos ingresos se registran desde Almacén Central.
+      </p>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="productosFiltrados"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por código de barras, nombre comercial, principio activo o R.S..."
+    emptyTitle="Sin productos en catálogo"
+    emptySubtitle="Registra un primer ingreso desde el módulo de Almacén Central."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Todos'"
+        (click)="filtroEstado = 'Todos'">
+        Todos <span class="count-pill">{{ listaProductos.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Activo'"
+        (click)="filtroEstado = 'Activo'">
+        Activos
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroEstado === 'Inactivo'"
+        (click)="filtroEstado = 'Inactivo'">
+        Inactivos
+      </button>
+    </div>
+  </app-data-table>
+</section>

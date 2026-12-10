@@ -19,6 +19,7 @@ export class FormModalShellComponent {
   @Input() savingLabel: string = 'Guardando...';
   @Input() isSaving: boolean = false;
   @Input() maxWidth: string = '720px';
+  @Input() hideFooter: boolean = false;
 
   @Output() closeModal = new EventEmitter<void>();
   @Output() submitForm = new EventEmitter<void>();

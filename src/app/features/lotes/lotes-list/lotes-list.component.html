@@ -1,0 +1,55 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Logística y Trazabilidad</span>
+        <span class="sep">/</span>
+        <span class="current">Lotes</span>
+      </div>
+      <div class="headline-row">
+        <h1>Control de Lotes y Vencimientos</h1>
+        <span class="summary-counter">{{ listaLotes.length }} lotes registrados</span>
+      </div>
+      <p class="subtitle">
+        Seguimiento sanitario por lote, fechas de expiración (FEFO) y costo unitario de adquisición.
+      </p>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="lotesFiltrados"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por código de lote, producto o fecha de vencimiento..."
+    emptyTitle="Sin lotes registrados"
+    emptySubtitle="Los lotes se generan al registrar ingresos en el Almacén Central."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+      <button
+        type="button"
+        [class.active]="filtroVigencia === 'Todos'"
+        (click)="filtroVigencia = 'Todos'">
+        Todos <span class="count-pill">{{ listaLotes.length }}</span>
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroVigencia === 'Vigente'"
+        (click)="filtroVigencia = 'Vigente'">
+        Vigentes
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroVigencia === 'PorVencer'"
+        (click)="filtroVigencia = 'PorVencer'">
+        Por vencer
+      </button>
+      <button
+        type="button"
+        [class.active]="filtroVigencia === 'Vencido'"
+        (click)="filtroVigencia = 'Vencido'">
+        Vencidos
+      </button>
+    </div>
+  </app-data-table>
+</section>

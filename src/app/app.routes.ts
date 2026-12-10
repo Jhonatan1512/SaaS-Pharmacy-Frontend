@@ -4,6 +4,10 @@ import { MainLayoutComponent } from './layout/main-layout/main-layout.component'
 import { GerenteDashboardComponent } from './features/dashboard/gerente-dashboard/gerente-dashboard.component';
 import { SedesListComponent } from './features/sedes/sedes-list/sedes-list.component';
 import { UsuariosListComponent } from './features/usuarios/usuarios-list/usuarios-list.component';
+import { KardexListComponent } from './features/kardex/kardex-list/kardex-list.component';
+import { LotesListComponent } from './features/lotes/lotes-list/lotes-list.component';
+import { InventarioCentralListComponent } from './features/inventario-central/inventario-central-list/inventario-central-list.component';
+import { ProductosListComponent } from './features/productos/productos-list/productos-list.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { roleGuard } from './core/guards/role.guard';
@@ -35,6 +39,30 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles : ['Gerente', 'Farmaceutico']},
         component: UsuariosListComponent
+      },
+      {
+        path: 'productos',
+        canActivate: [authGuard, roleGuard],
+        data: { roles : ['Gerente', 'Farmaceutico']},
+        component: ProductosListComponent
+      },
+      {
+        path: 'inventario-central',
+        canActivate: [authGuard, roleGuard],
+        data: { roles : ['Gerente']},
+        component: InventarioCentralListComponent
+      },
+      {
+        path: 'lotes',
+        canActivate: [authGuard, roleGuard],
+        data: { roles : ['Gerente']},
+        component: LotesListComponent
+      },
+      {
+        path: 'kardex',
+        canActivate: [authGuard, roleGuard],
+        data: { roles : ['Gerente']},
+        component: KardexListComponent
       },
       {
         path: '',
