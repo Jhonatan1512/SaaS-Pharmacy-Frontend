@@ -196,7 +196,7 @@ export const INVENTARIO_ALMACEN_FORM_SECTIONS: FormSectionConfig[] = [
         required: true,
         colSpan: 4,
       },
-      {
+      { 
         name: 'stockMinimoAlmacenCentral',
         label: 'Stock mínimo alerta (unidades)',
         type: 'number',

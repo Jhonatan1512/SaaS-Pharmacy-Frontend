@@ -19,3 +19,13 @@ export interface RegistroIngresoAlmacenRequest {
   stockMinimoAlmacenCentral: number;
   referenciaDocumento: string | null;
 }
+
+export interface RegistroLoteExistenteRequest {
+  productoId: string;
+  codigoLote: string;
+  fechaVencimiento: string;
+  precioCostoUnitario: number;
+  cantidadUnidades: number;
+  stockMinimoAlmacenCentral: number;
+  referenciaDocumento: string | null;
+}

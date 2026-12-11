@@ -1,0 +1,116 @@
+<div class="popover-panel" (click)="$event.stopPropagation()">
+  <header class="popover-header">
+    <div>
+      <span class="popover-kicker">CUSTODIA Y FEFO</span>
+      <h3>Alertas de Almacén Central</h3>
+    </div>
+
+    <label class="horizon-control" title="Horizonte de días para vencimientos">
+      <span class="material-symbols-rounded">schedule</span>
+      <select [value]="diasAnticipacion" (change)="onCambiarDias($event)">
+        @for (dias of horizontesDisponibles; track dias) {
+          <option [value]="dias">{{ dias }}d</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  <nav class="popover-tabs">
+    <button
+      type="button"
+      class="tab-item"
+      [class.active]="tabActiva === 'stock'"
+      (click)="seleccionarTab('stock')">
+      <span>Stock Bajo</span>
+      <span class="tab-count danger">{{ alertas?.totalProductosStockBajo ?? 0 }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="tab-item"
+      [class.active]="tabActiva === 'vencimiento'"
+      (click)="seleccionarTab('vencimiento')">
+      <span>Vencimientos</span>
+      <span class="tab-count warning">{{ alertas?.totalLotesPorVencer ?? 0 }}</span>
+    </button>
+  </nav>
+
+  <div class="popover-body">
+    @if (isLoading) {
+      <div class="popover-empty">
+        <span class="material-symbols-rounded spin">sync</span>
+        <p>Actualizando alertas...</p>
+      </div>
+    } @else if (tabActiva === 'stock') {
+      @if (alertas && alertas.productosStockBajo.length > 0) {
+        <ul class="alert-list">
+          @for (item of alertas.productosStockBajo; track item.productoId) {
+            <li class="alert-row" [attr.data-severity]="item.nivelCriticidad.toLowerCase()">
+              <div class="row-head">
+                <span class="code-pill">{{ item.codigoBarras }}</span>
+                <span class="severity-badge" [attr.data-severity]="item.nivelCriticidad.toLowerCase()">
+                  {{ item.nivelCriticidad }}
+                </span>
+              </div>
+
+              <strong class="item-name">{{ item.nombreComercial }}</strong>
+              <span class="item-sub">{{ item.presentacion }}</span>
+
+              <div class="row-foot">
+                <span class="stock-stat">
+                  Stock: <strong>{{ item.stockTotalUnidades }}</strong> / {{ item.stockMinimoReferencial }} und.
+                </span>
+                <button type="button" class="link-action" (click)="irAInventario.emit(item)">
+                  Reabastecer →
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="popover-empty">
+          <span class="material-symbols-rounded ok">check_circle</span>
+          <p>Todo el catálogo supera el stock mínimo.</p>
+        </div>
+      }
+    } @else {
+      @if (alertas && alertas.lotesPorVencer.length > 0) {
+        <ul class="alert-list">
+          @for (lote of alertas.lotesPorVencer; track lote.loteId) {
+            <li class="alert-row" [attr.data-severity]="lote.estadoVencimiento.toLowerCase()">
+              <div class="row-head">
+                <span class="code-pill">{{ lote.codigoLote }}</span>
+                <span class="severity-badge" [attr.data-severity]="lote.estadoVencimiento.toLowerCase()">
+                  {{ formatearDiasVencimiento(lote.diasParaVencer) }}
+                </span>
+              </div>
+
+              <strong class="item-name">{{ lote.nombreComercial }}</strong>
+
+              <div class="row-foot">
+                <span class="stock-stat">
+                  Vence: <strong>{{ lote.fechaVencimiento | date:'dd/MM/yyyy' }}</strong>
+                </span>
+                <span class="stock-stat">
+                  Custodia: <strong>{{ lote.stockFisicoUnidades }} und.</strong>
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="popover-empty">
+          <span class="material-symbols-rounded ok">verified</span>
+          <p>Sin lotes por vencer en los próximos {{ diasAnticipacion }} días.</p>
+        </div>
+      }
+    }
+  </div>
+
+  <footer class="popover-footer">
+    <button type="button" class="btn-view-all" (click)="irAInventario.emit()">
+      <span>Ir a Inventario Almacén Central</span>
+      <span class="material-symbols-rounded">arrow_forward</span>
+    </button>
+  </footer>
+</div>

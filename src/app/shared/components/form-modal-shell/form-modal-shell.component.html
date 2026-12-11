@@ -26,40 +26,30 @@
       <ng-content></ng-content>
     </div>
 
-    <footer class="modal-footer">
-      <span class="required-legend"><span class="req">*</span> Campos obligatorios</span>
+    @if (!hideFooter) {
+      <footer class="modal-footer">
+        <span class="required-legend"><span class="req">*</span> Campos obligatorios</span>
 
-      <div class="footer-buttons">
-        <button
-          type="button"
-          class="btn-cancel"
-          (click)="closeModal.emit()"
-          [disabled]="isSaving">
-          Cancelar
-        </button>
+        <div class="footer-buttons">
+          <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeModal.emit()"
+            [disabled]="isSaving">
+            Cancelar
+          </button>
 
-        <button
-          type="button"
-          class="btn-save"
-          (click)="submitForm.emit()"
-          [disabled]="isSaving">
-          <span class="material-symbols-rounded">check_circle</span>
-          <span>{{ isSaving ? savingLabel : submitLabel }}</span>
-        </button>
-
-        @if (!hideFooter) {
-          <footer class="modal-footer">
-            <button type="button" class="btn-secondary" (click)="closeModal.emit()">
-              Cancelar
-            </button>
-            <button type="button" class="btn-primary" [disabled]="isSaving" (click)="submitForm.emit()">
-              <span>{{ isSaving ? 'Guardando...' : submitLabel }}</span>
-            </button>
-          </footer>
-        }
-        
-      </div>
-    </footer>
+          <button
+            type="button"
+            class="btn-save"
+            (click)="submitForm.emit()"
+            [disabled]="isSaving">
+            <span class="material-symbols-rounded">check_circle</span>
+            <span>{{ isSaving ? savingLabel : submitLabel }}</span>
+          </button>
+        </div>
+      </footer>
+    }
 
   </div>
 </div>

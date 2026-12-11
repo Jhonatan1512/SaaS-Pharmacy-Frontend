@@ -10,12 +10,30 @@
       <span>Jue, 03 Dic 2026</span>
     </div>
 
-    <button type="button" class="icon-btn" title="Alertas de inventario y vencimientos">
-      <span class="material-symbols-rounded">notifications</span>
-      @if (alertCount() > 0) {
-        <span class="alert-badge">{{ alertCount() }}</span>
+    <div class="notification-wrapper">
+      <button
+        type="button"
+        class="icon-btn"
+        [class.active]="isPopoverOpen()"
+        (click)="togglePopover($event)"
+        title="Alertas de inventario y vencimientos">
+        <span class="material-symbols-rounded">notifications</span>
+        @if (alertasStore.totalAlertas() > 0) {
+          <span class="alert-badge">{{ alertasStore.totalAlertas() }}</span>
+        }
+      </button>
+
+      @if (isPopoverOpen()) {
+        <app-alertas-popover
+          [alertas]="alertasStore.alertas()"
+          [diasAnticipacion]="alertasStore.diasAnticipacion()"
+          [isLoading]="alertasStore.isLoading()"
+          (diasChange)="onCambiarDias($event)"
+          (irAInventario)="onIrAInventario($event)"
+          (closePopover)="isPopoverOpen.set(false)"
+        />
       }
-    </button>
+    </div>
 
     <div class="user-profile-chip">
       <div class="user-avatar">

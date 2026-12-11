@@ -1,11 +1,11 @@
-export type ColumnType = 'text' | 'code' | 'stack' | 'badge' | 'currency';
+export type ColumnType = 'text' | 'code' | 'stack' | 'badge' | 'currency' | 'datetime';
 
 export interface TableColumn<T = any> {
-  key: string;
+  key: string; 
   label: string;
   type?: ColumnType;
   subKey?: string;
-  badgeMap?: Record<string, { label: string; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }>;
+  badgeMap?: Record<string, { label: string; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'primary' }>;
   align?: 'left' | 'center' | 'right';
   width?: string;
 } 

@@ -143,3 +143,14 @@
   font-weight: 600;
   color: var(--sky-600);
 } 
+
+.notification-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.icon-btn.active {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0284c7;
+}

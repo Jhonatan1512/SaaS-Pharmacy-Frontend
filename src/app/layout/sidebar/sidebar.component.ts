@@ -56,7 +56,7 @@ export class SidebarComponent {
       icon: 'inventory_2',
       roles: ['Gerente', 'Farmaceutico'],
       items: [
-        { label: 'Productos y Presentaciones', icon: 'inventory_2', route: '/productos', roles: ['Gerente', 'Farmaceutico'] },
+        { label: 'Productos', icon: 'inventory_2', route: '/productos', roles: ['Gerente', 'Farmaceutico'] },
         { label: 'Almacén Central', icon: 'warehouse', route: '/inventario-central', badge: '3', roles: ['Gerente'] },
         {label: 'Lotes', icon: 'layers', route: '/lotes', badge: '2', roles: ['Gerente']},
         { label: 'Kardex de Movimientos', icon: 'receipt_long', route: '/kardex', roles: ['Gerente'] },

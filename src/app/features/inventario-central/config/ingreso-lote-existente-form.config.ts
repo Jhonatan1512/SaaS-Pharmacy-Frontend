@@ -1,0 +1,82 @@
+import { FormSectionConfig } from '../../../shared/components/dynamic-form-modal/dynamic-form.model';
+
+export const INGRESO_LOTE_EXISTENTE_FORM_SECTIONS: FormSectionConfig[] = [
+  {
+    step: '01',
+    title: 'Producto Existente',
+    description: 'Busca y selecciona el producto del catálogo al que pertenece este nuevo lote.',
+    fields: [
+      {
+        name: 'productoId',
+        label: 'Producto en catálogo',
+        type: 'lookup',
+        placeholder: 'Escribe código de barras, código SUNAT o nombre...',
+        consultButtonLabel: 'Buscar',
+        required: true,
+        colSpan: 12,
+        lookupItems: [],
+        isLoadingLookup: false,
+        selectedLookupItem: null,
+      },
+    ],
+  },
+  {
+    step: '02',
+    title: 'Datos del Lote y Stock a Ingresar',
+    description: 'Trazabilidad del lote físico, costo unitario y cantidad que ingresa a Almacén Central.',
+    fields: [
+      {
+        name: 'codigoLote',
+        label: 'Código de lote',
+        placeholder: 'Ej. LOT-2026-B14',
+        icon: 'qr_code_2',
+        mono: true,
+        required: true,
+        colSpan: 6,
+      },
+      {
+        name: 'fechaVencimiento',
+        label: 'Fecha de vencimiento',
+        type: 'date',
+        icon: 'event_busy',
+        required: true,
+        colSpan: 6,
+      },
+      {
+        name: 'precioCostoUnitario',
+        label: 'Costo unitario (S/)',
+        type: 'number',
+        placeholder: '0.00',
+        icon: 'request_quote',
+        required: true,
+        colSpan: 4,
+      },
+      {
+        name: 'cantidadUnidades',
+        label: 'Cantidad ingresada (und.)',
+        type: 'number',
+        placeholder: 'Ej. 300',
+        icon: 'add_box',
+        required: true,
+        colSpan: 4,
+      },
+      {
+        name: 'stockMinimoAlmacenCentral',
+        label: 'Stock mínimo alerta (und.)',
+        type: 'number',
+        placeholder: 'Ej. 100',
+        icon: 'notification_important',
+        defaultValue: 100,
+        required: true,
+        colSpan: 4,
+      },
+      {
+        name: 'referenciaDocumento',
+        label: 'Documento de referencia (Opcional)',
+        placeholder: 'Ej. Guía T001-00912 (si se omite, se genera automático)',
+        icon: 'description',
+        colSpan: 12,
+      },
+    ],
+  },
+];

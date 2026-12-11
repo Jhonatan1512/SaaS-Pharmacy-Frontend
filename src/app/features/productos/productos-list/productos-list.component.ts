@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
+import { ProductoService } from '../services/producto.service';
 import {
   PRODUCTO_SEARCHABLE_KEYS,
   PRODUCTO_TABLE_ACTIONS,
@@ -14,36 +15,32 @@ import {
   templateUrl: './productos-list.component.html',
   styleUrl: './productos-list.component.css',
 })
-export class ProductosListComponent {
+export class ProductosListComponent implements OnInit {
   readonly columns = PRODUCTO_TABLE_COLUMNS;
   readonly actions = PRODUCTO_TABLE_ACTIONS;
   readonly searchableKeys = PRODUCTO_SEARCHABLE_KEYS;
+ 
+  private readonly productoService = inject(ProductoService);
 
   filtroEstado: 'Todos' | 'Activo' | 'Inactivo' = 'Todos';
 
-  listaProductos: any[] = [
-    {
-      id: '8f14e45f-ea71-4c2b-9d1a-01a2b3c4d5e6',
-      codigoBarras: '7750123456789',
-      codigoProductoSunat: '51101501',
-      codigoMostrar: '7750123456789',
-      nombreComercial: 'Amoxicilina + Ácido Clavulánico 875/125 mg',
-      principioActivo: 'Amoxicilina / Ácido Clavulánico',
-      presentacion: 'Caja x 14 Tabletas Recubiertas',
-      registroSanitario: 'RS: EN-04821',
-      esPsicotropico: false,
-      controlTexto: 'Estandar',
-      tipoAfectacionIgvDefault: '10',
-      unidadesPorCaja: 14,
-      unidadesPorBlister: 7,
-      precioCaja: 42.0,
-      precioBlister: 21.5,
-      precioUnidad: 3.2,
-      activo: true,
-      estadoTexto: 'Activo',
-      fechaCreacion: '2026-12-01T10:30:00',
-    },
-  ];
+  listaProductos: any[] = [];
+
+  ngOnInit(): void {
+    this.mostrarProductos();
+  }
+
+  mostrarProductos(){
+    this.productoService.listarProductos().subscribe({
+      next: (data) => {
+        this.listaProductos = data.map((u: any) => ({
+          ...u,
+          esPsicotropico: u.esPsicotropico === true ? 'Psicotropico' : 'Estandar',
+          activo: u.activo === false ? 'Inactivo' : 'Activo'
+        }));
+      }
+    })
+  }
 
   get productosFiltrados(): any[] {
     if (this.filtroEstado === 'Todos') return this.listaProductos;

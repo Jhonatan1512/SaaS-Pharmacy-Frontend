@@ -292,7 +292,7 @@
 .tool-btn[data-tone='danger']:hover {
   background: #fee2e2;
   border-color: #fca5a5;
-  color: #dc2626;
+  color: #dc2626; 
 }
 
 .tool-btn[data-tone='warning']:hover {
@@ -391,4 +391,59 @@
 .pager-step:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.stack-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.stack-cell.align-right {
+  align-items: flex-end;
+}
+
+.stack-cell.align-center {
+  align-items: center;
+}
+
+.stack-main {
+  font-weight: 700;
+  color: #072540;
+}
+
+.stack-sub {
+  font-size: 0.74rem;
+  color: #527191;
+}
+
+.mono-num {
+  font-weight: 700;
+  color: #072540;
+}
+
+.range-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 7px;
+  background: #f0f7fd;
+  border: 1px solid #d5e6f5;
+  font-size: 0.78rem;
+}
+
+.range-prev {
+  color: #527191;
+  font-weight: 600;
+}
+
+.range-arrow {
+  font-size: 14px;
+  color: #0284c7;
+}
+
+.range-next {
+  color: #072540;
+  font-weight: 800;
 }

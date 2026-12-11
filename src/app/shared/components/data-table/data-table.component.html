@@ -59,19 +59,56 @@
                       }
                     </div>
                   }
+
+                  @case ('datetime') {
+                    @if (row[col.key]) {
+                      <div class="dual-line">
+                        <span class="primary-line mono-num">
+                          {{ row[col.key] | date:'dd/MM/yyyy' }}
+                        </span>
+                        <span class="secondary-line mono-num">
+                          {{ row[col.key] | date:'HH:mm:ss' }}
+                        </span>
+                      </div>
+                    } @else {
+                      <span class="regular-cell">—</span>
+                    }
+                  }
+
                   @case ('badge') {
                     @let badge = getBadgeInfo(col, row[col.key]);
                     <span class="status-tag" [attr.data-tone]="badge.tone">
                       <span class="indicator"></span>
                       {{ badge.label }}
                     </span>
-                  }
+                  } 
                   @case ('currency') {
-                    <span class="tabular-amount">{{ row[col.key] | currency:'PEN':'S/ ':'1.2-2' }}</span>
+                    @if (col.subKey) {
+                      <div class="stack-cell" [class.align-right]="col.align === 'right'" [class.align-center]="col.align === 'center'">
+                        <span class="stack-main mono-num">
+                          {{ row[col.key] | currency:'PEN ':'symbol':'1.2-2' }}
+                        </span>
+                        <span class="stack-sub mono-num">
+                          Und: {{ row[col.subKey] | currency:'PEN ':'symbol':'1.2-2' }}
+                        </span>
+                      </div>
+                    } @else {
+                      <span class="mono-num">
+                        {{ row[col.key] | currency:'PEN ':'symbol':'1.2-2' }}
+                      </span>
+                    }
                   }
                   @default {
-                    <span class="regular-cell">{{ row[col.key] }}</span>
-                  }
+                    @if (col.subKey && row[col.subKey] !== undefined && row[col.subKey] !== null) {
+                      <div class="range-flow">
+                        <span class="range-prev mono-num">{{ row[col.key] }}</span>
+                        <span class="material-symbols-rounded range-arrow"> arrow_forward </span>
+                        <span class="range-next mono-num">{{ row[col.subKey] }}</span>
+                      </div>
+                    } @else {
+                      <span class="regular-cell">{{ row[col.key] }}</span>
+                    }
+                  }                
                 }
               </td>
             }
@@ -81,7 +118,7 @@
                 <div class="row-toolbar">
                   @for (act of actions(); track act.id) {
                     <button
-                      type="button"
+                      type="button" 
                       class="tool-btn"
                       [attr.data-tone]="act.toneFn ? act.toneFn(row) : (act.tone || 'neutral')"
                       [title]="act.labelFn ? act.labelFn(row) : act.label"

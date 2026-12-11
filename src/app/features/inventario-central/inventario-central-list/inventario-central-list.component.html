@@ -8,7 +8,7 @@
       </div>
       <div class="headline-row">
         <h1>Inventario Almacén Central</h1>
-        <span class="summary-counter">{{ totalUnidadesFisicas }} unidades en custodia</span>
+        <span class="summary-counter">{{ listaInventario.length }} unidades en custodia</span>
       </div>
       <p class="subtitle">
         Existencias físicas por lote en sede matriz, control de mínimos y registro unificado de nuevos ingresos.
@@ -18,7 +18,12 @@
     <div class="actions-block">
       <button type="button" class="btn-primary-corp" (click)="abrirModalIngreso()">
         <span class="material-symbols-rounded">inventory_2</span>
-        <span>Registrar ingreso / lote</span>
+        <span>Nuevo Producto + Lote</span>
+      </button>
+
+      <button type="button" class="btn-secondary-action" (click)="abrirModalLoteExistente()">
+        <span class="material-symbols-rounded">add_business</span>
+        <span>Ingresar Lote</span>
       </button>
     </div>
   </header>
@@ -67,5 +72,12 @@
       (closeModal)="closeModalIngreso()"
       (ingresoRegistrado)="onIngresoRegistrado()"
     />
-  }
+}
+
+@if (isModalLoteExistenteOpen) {
+  <app-ingreso-lote-modal
+    (closeModal)="closeModalLoteExistente()"
+    (loteRegistrado)="onLoteExistenteRegistrado()"
+  />
+}
 

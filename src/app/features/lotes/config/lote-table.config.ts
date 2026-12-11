@@ -3,31 +3,20 @@ import { TableAction, TableColumn } from '../../../shared/components/data-table/
 export const LOTE_TABLE_COLUMNS: TableColumn[] = [
   { key: 'codigoLote', label: 'Código Lote', type: 'code', width: '140px' },
   {
-    key: 'productoNombre',
+    key: 'nombreProducto',
     label: 'Producto Asociado',
     type: 'stack',
     subKey: 'productoPresentacion',
   },
-  { key: 'fechaVencimientoTexto', label: 'Vencimiento', type: 'text', width: '130px' },
+  { key: 'fechaVencimiento', label: 'Vencimiento', type: 'text' },
   {
     key: 'precioCostoUnitario',
     label: 'Costo Unit.',
     type: 'currency',
-    align: 'right',
-    width: '125px',
+    align: 'center',
+    width: '110px',
   },
-  { key: 'fechaCreacionTexto', label: 'Fecha Ingreso', type: 'text', width: '130px' },
-  {
-    key: 'vigenciaTexto',
-    label: 'Vigencia',
-    type: 'badge',
-    width: '130px',
-    badgeMap: {
-      Vigente: { label: 'Vigente', tone: 'success' },
-      PorVencer: { label: 'Por vencer', tone: 'warning' },
-      Vencido: { label: 'Vencido', tone: 'danger' },
-    },
-  },
+  { key: 'fechaCreacion', label: 'Fecha Ingreso', type: 'text' },
 ];
 
 export const LOTE_TABLE_ACTIONS: TableAction[] = [

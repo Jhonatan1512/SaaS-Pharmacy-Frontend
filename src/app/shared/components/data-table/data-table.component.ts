@@ -1,11 +1,11 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { TableAction, TableColumn } from './data-table.model';
 
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, DatePipe],
   templateUrl: './data-table.component.html',
   styleUrl: './data-table.component.css',
 })
@@ -82,13 +82,14 @@ export class DataTableComponent<T extends Record<string, any>> {
     this.actionClick.emit({ actionId, row });
   }
 
-  getBadgeInfo(col: TableColumn<T>, value: any) {
-    const key = String(value);
-    return (
-      col.badgeMap?.[key] ?? {
-        label: key,
-        tone: 'neutral' as const,
-      }
-    );
+  getBadgeInfo(
+    col: TableColumn,
+    value: any
+  ): { label: string; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'primary' } {
+    const key = String(value ?? '');
+    if (col.badgeMap && col.badgeMap[key]) {
+      return col.badgeMap[key];
+    }
+    return { label: key || '—', tone: 'neutral' };
   }
 }

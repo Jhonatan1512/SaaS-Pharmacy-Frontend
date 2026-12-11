@@ -1,7 +1,7 @@
 import { TableAction, TableColumn } from '../../../shared/components/data-table/data-table.model';
 
 export const PRODUCTO_TABLE_COLUMNS: TableColumn[] = [
-  { key: 'codigoMostrar', label: 'Cód. Barras / SUNAT', type: 'code', width: '145px' },
+  { key: 'codigoBarras', label: 'Cód. Barras / SUNAT', type: 'code', width: '145px' },
   {
     key: 'nombreComercial',
     label: 'Producto / Principio Activo',
@@ -15,10 +15,9 @@ export const PRODUCTO_TABLE_COLUMNS: TableColumn[] = [
     subKey: 'registroSanitario',
     width: '205px',
   },
-  { key: 'precioUnidad', label: 'P. Unidad', type: 'currency', align: 'right', width: '110px' },
-  { key: 'precioCaja', label: 'P. Caja', type: 'currency', align: 'right', width: '110px' },
+  { key: 'precioCaja', label: 'P. Caja / P. Unidad', type: 'currency', align: 'center', width: '110px', subKey: 'precioUnidad' },
   {
-    key: 'controlTexto',
+    key: 'esPsicotropico',
     label: 'Control',
     type: 'badge',
     width: '125px',
@@ -28,7 +27,7 @@ export const PRODUCTO_TABLE_COLUMNS: TableColumn[] = [
     },
   },
   {
-    key: 'estadoTexto',
+    key: 'activo',
     label: 'Estado',
     type: 'badge',
     width: '115px',

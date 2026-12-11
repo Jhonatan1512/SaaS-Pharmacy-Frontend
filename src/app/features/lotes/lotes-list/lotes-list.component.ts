@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
+import { LotesService } from '../services/lotes.service';
 import {
   LOTE_SEARCHABLE_KEYS,
   LOTE_TABLE_ACTIONS,
@@ -14,28 +15,37 @@ import {
   templateUrl: './lotes-list.component.html',
   styleUrl: './lotes-list.component.css',
 })
-export class LotesListComponent {
+export class LotesListComponent implements OnInit {
   readonly columns = LOTE_TABLE_COLUMNS;
   readonly actions = LOTE_TABLE_ACTIONS;
   readonly searchableKeys = LOTE_SEARCHABLE_KEYS;
 
+  private readonly loteService = inject(LotesService);
+
   filtroVigencia: 'Todos' | 'Vigente' | 'PorVencer' | 'Vencido' = 'Todos';
 
-  listaLotes: any[] = [
-    {
-      id: '3a9c8e12-4b11-4f88-9012-778899aabbcc',
-      productoId: '8f14e45f-ea71-4c2b-9d1a-01a2b3c4d5e6',
-      codigoLote: 'LT-2026-089A',
-      productoNombre: 'Amoxicilina + Ácido Clavulánico 875/125 mg',
-      productoPresentacion: 'Caja x 14 Tabletas Recubiertas',
-      fechaVencimiento: '2028-05-30T00:00:00',
-      fechaVencimientoTexto: '30/05/2028',
-      precioCostoUnitario: 1.85,
-      fechaCreacion: '2026-12-01T10:30:00',
-      fechaCreacionTexto: '01/12/2026',
-      vigenciaTexto: 'Vigente',
-    },
-  ];
+  listaLotes: any[] = [];
+
+  ngOnInit(): void {
+    this.mostrarLotes(); 
+  }
+
+  mostrarLotes(){
+    this.loteService.listarLotes().subscribe({
+      next: (data) => {
+        this.listaLotes = data.map((item:any) => ({
+          ...item,
+          fechaVencimiento: item.fechaVencimiento
+            ? item.fechaVencimiento.substring(10, 2)
+            : null,
+          fechaCreacion: item.fechaCreacion
+            ? item.fechaCreacion.substring(10, 2)
+            : null,          
+        }));
+        
+      }
+    })
+  }
 
   get lotesFiltrados(): any[] {
     if (this.filtroVigencia === 'Todos') return this.listaLotes;
