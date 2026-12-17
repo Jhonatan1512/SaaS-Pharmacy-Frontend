@@ -28,26 +28,26 @@ export const PRODUCTO_TABLE_COLUMNS: TableColumn[] = [
   },
   {
     key: 'activo',
-    label: 'Estado',
+    label: 'Estado', 
     type: 'badge',
     width: '115px',
     badgeMap: {
       Activo: { label: 'Activo', tone: 'success' },
-      Inactivo: { label: 'Inactivo', tone: 'neutral' },
+      Inactivo: { label: 'Inactivo', tone: 'danger' },
     },
   },
 ];
 
 export const PRODUCTO_TABLE_ACTIONS: TableAction[] = [
-  { id: 'detail', label: 'Ver ficha técnica', icon: 'visibility', tone: 'neutral' },
+  { id: 'detail', label: 'Ver ficha técnica', icon: 'visibility', tone: 'primary' },
   { id: 'edit', label: 'Editar producto', icon: 'edit', tone: 'primary' },
   {
     id: 'toggle',
     label: 'Cambiar estado',
     icon: 'block',
-    labelFn: (row) => (row.estadoTexto === 'Activo' ? 'Desactivar producto' : 'Activar producto'),
-    iconFn: (row) => (row.estadoTexto === 'Activo' ? 'block' : 'check_circle'),
-    toneFn: (row) => (row.estadoTexto === 'Activo' ? 'danger' : 'success'),
+    labelFn: (row) => (row.activo === 'Activo' ? 'Desactivar producto' : 'Activar producto'),
+    iconFn: (row) => (row.activo === 'Activo' ? 'block' : 'check_circle'),
+    toneFn: (row) => (row.activo === 'Activo' ? 'danger' : 'success'),
   },
 ];
 

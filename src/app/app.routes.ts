@@ -8,6 +8,7 @@ import { KardexListComponent } from './features/kardex/kardex-list/kardex-list.c
 import { LotesListComponent } from './features/lotes/lotes-list/lotes-list.component';
 import { InventarioCentralListComponent } from './features/inventario-central/inventario-central-list/inventario-central-list.component';
 import { ProductosListComponent } from './features/productos/productos-list/productos-list.component';
+import { InventarioSedeListComponent } from './features/inventario-sede/inventario-sede-list/inventario-sede-list.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { roleGuard } from './core/guards/role.guard';
@@ -63,6 +64,12 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: { roles : ['Gerente']},
         component: KardexListComponent
+      },
+      {
+        path: 'reposiciones',
+        canActivate: [authGuard, roleGuard],
+        data: {roles : ['Gerente', 'Farmaceutico']},
+        component: InventarioSedeListComponent
       },
       {
         path: '',

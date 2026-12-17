@@ -1,0 +1,204 @@
+<app-form-modal-shell
+  kicker="INVENTARIO POR SEDE"
+  title="Registrar inventario en sucursal"
+  icon="move_to_inbox"
+  maxWidth="700px"
+  [hideFooter]="true"
+  (closeModal)="closeModal.emit()"
+>
+  <form class="inv-sede-form" (ngSubmit)="guardar()">
+    <!-- 01. Lookup de Sede -->
+    <div class="lookup-block">
+      <label class="field-label">Sede / Sucursal destino *</label>
+
+      @if (sedeSeleccionada) {
+        <div class="selected-chip">
+          <div class="chip-info">
+            <span class="material-symbols-rounded">storefront</span>
+            <strong>{{ sedeSeleccionada.nombre }}</strong>
+          </div>
+          <button type="button" class="btn-clear" (click)="limpiarSede()" title="Cambiar sede">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      } @else {
+        <div class="lookup-input-row">
+          <input
+            type="text"
+            class="field-input"
+            name="busquedaSede"
+            [(ngModel)]="busquedaSede"
+            (keyup.enter)="$event.preventDefault(); buscarSedes()"
+            placeholder="Escribe el nombre de la sede..."
+          />
+          <button type="button" class="btn-search" (click)="buscarSedes()" [disabled]="isBuscandoSede">
+            <span class="material-symbols-rounded">search</span>
+            <span>{{ isBuscandoSede ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        @if (mostrarResultadosSede) {
+          <div class="results-dropdown">
+            @if (isBuscandoSede) {
+              <div class="result-empty">Buscando sedes...</div>
+            } @else if (resultadosSede.length === 0) {
+              <div class="result-empty">No se encontraron sedes con ese nombre.</div>
+            } @else {
+              @for (sede of resultadosSede; track sede.id) {
+                <button type="button" class="result-item" (click)="seleccionarSede(sede)">
+                  <strong>{{ sede.nombre }}</strong>
+                  @if (sede.direccion) {
+                    <span>{{ sede.direccion }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <!-- 02. Lookup de Lote -->
+    <div class="lookup-block">
+      <label class="field-label">Lote a transferir *</label>
+
+      @if (loteSeleccionado) {
+        <div class="selected-chip">
+          <div class="chip-info">
+            <span class="material-symbols-rounded">qr_code_2</span>
+            <div>
+              <strong class="mono">{{ loteSeleccionado.codigoLote }}</strong>
+              <small>{{ loteSeleccionado.nombreProducto || loteSeleccionado.producto?.nombreComercial }}</small>
+            </div>
+          </div>
+          <button type="button" class="btn-clear" (click)="limpiarLote()" title="Cambiar lote">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <!-- Panel de referencia del lote seleccionado -->
+        <div class="lote-info-panel">
+          <div class="lote-info-item highlight">
+            <span class="info-label">Stock disponible</span>
+            <strong class="info-value">
+              {{ stockDisponibleLote !== null ? stockDisponibleLote + ' und.' : '—' }}
+            </strong>
+          </div>
+
+          <div class="lote-info-item">
+            <span class="info-label">P. Unidad (ref.)</span>
+            <strong class="info-value">
+              {{ precioUnidadRef !== null ? (precioUnidadRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+            </strong>
+          </div>
+
+          <div class="lote-info-item">
+            <span class="info-label">P. Blíster (ref.)</span>
+            <strong class="info-value">
+              {{ precioBlisterRef !== null ? (precioBlisterRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+            </strong>
+          </div>
+
+          <div class="lote-info-item">
+            <span class="info-label">P. Caja (ref.)</span>
+            <strong class="info-value">
+              {{ precioCajaRef !== null ? (precioCajaRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+            </strong>
+          </div>
+        </div>
+      } @else {
+        <div class="lookup-input-row">
+          <input
+            type="text"
+            class="field-input"
+            name="busquedaLote"
+            [(ngModel)]="busquedaLote"
+            (keyup.enter)="$event.preventDefault(); buscarLotes()"
+            placeholder="Buscar por código de lote o producto..."
+          />
+          <button type="button" class="btn-search" (click)="buscarLotes()" [disabled]="isBuscandoLote">
+            <span class="material-symbols-rounded">search</span>
+            <span>{{ isBuscandoLote ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        @if (mostrarResultadosLote) {
+          <div class="results-dropdown">
+            @if (isBuscandoLote) {
+              <div class="result-empty">Buscando lotes...</div>
+            } @else if (resultadosLote.length === 0) {
+              <div class="result-empty">No se encontraron lotes coincidentes.</div>
+            } @else {
+              @for (lote of resultadosLote; track lote.id) {
+                <button type="button" class="result-item" (click)="seleccionarLote(lote)">
+                  <strong class="mono">{{ lote.codigoLote }}</strong>
+                  <span>{{ lote.nombreProducto || lote.producto?.nombreComercial }}</span>
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="fields-grid">
+      <div class="field-group col-12">
+        <label class="field-label">Stock físico a transferir (unidades) *</label>
+        <input
+          type="number"
+          min="1"
+          [max]="stockDisponibleLote ?? null"
+          class="field-input"
+          name="stockFisicoUnidades"
+          [(ngModel)]="form.stockFisicoUnidades"
+        />
+      </div>
+
+      <div class="field-group col-4">
+        <label class="field-label">Precio unidad (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaUnidad"
+          [(ngModel)]="form.precioVentaUnidad"
+        />
+      </div>
+
+      <div class="field-group col-4">
+        <label class="field-label">Precio blíster (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaBlister"
+          [(ngModel)]="form.precioVentaBlister"
+        />
+      </div>
+
+      <div class="field-group col-4">
+        <label class="field-label">Precio caja (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaCaja"
+          [(ngModel)]="form.precioVentaCaja"
+        />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeModal.emit()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isSaving">
+        <span class="material-symbols-rounded">save</span>
+        <span>{{ isSaving ? 'Guardando...' : 'Registrar inventario' }}</span>
+      </button>
+    </div>
+  </form>
+</app-form-modal-shell>

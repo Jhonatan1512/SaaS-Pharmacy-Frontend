@@ -1,0 +1,116 @@
+import { FormSectionConfig } from '../../../shared/components/dynamic-form-modal/dynamic-form.model';
+
+export const PRODUCTO_EDIT_FORM_SECTIONS: FormSectionConfig[] = [
+  {
+    step: '01',
+    title: 'Identificación y Registro',
+    description: 'Códigos comerciales, principio activo y registro sanitario DIGEMID.',
+    fields: [
+      {
+        name: 'codigoBarras',
+        label: 'Código de barras',
+        placeholder: 'Ej. 7751234567890',
+        icon: 'barcode_scanner',
+        mono: true,
+        colSpan: 6,
+      },
+      {
+        name: 'codigoProductoSunat',
+        label: 'Código producto SUNAT',
+        placeholder: 'Ej. 51101500',
+        icon: 'receipt_long',
+        mono: true,
+        colSpan: 6,
+      },
+      {
+        name: 'nombreComercial',
+        label: 'Nombre comercial',
+        placeholder: 'Ej. APRONAX 550 MG',
+        icon: 'medication',
+        colSpan: 12,
+      },
+      {
+        name: 'principioActivo',
+        label: 'Principio activo',
+        placeholder: 'Ej. Naproxeno sódico',
+        icon: 'science',
+        colSpan: 6,
+      },
+      {
+        name: 'presentacion',
+        label: 'Presentación',
+        placeholder: 'Ej. Caja x 100 tabletas',
+        icon: 'inventory_2',
+        colSpan: 6,
+      },
+      {
+        name: 'registroSanitario',
+        label: 'Registro sanitario',
+        placeholder: 'Ej. EE-04512',
+        icon: 'verified',
+        mono: true,
+        colSpan: 6,
+      },
+      {
+        name: 'tipoAfectacionIgvDefault',
+        label: 'Afectación IGV',
+        type: 'select',
+        icon: 'percent',
+        colSpan: 6,
+        options: [
+          { label: 'Gravado - Operación Onerosa (10)', value: '10' },
+          { label: 'Exonerado - Operación Onerosa (20)', value: '20' },
+          { label: 'Inafecto - Operación Onerosa (30)', value: '30' },
+        ],
+      },
+      {
+        name: 'esPsicotropico',
+        label: 'Producto psicotrópico / sujeto a fiscalización',
+        type: 'checkbox',
+        colSpan: 12,
+      },
+    ],
+  },
+  {
+    step: '02',
+    title: 'Presentación y Precios de Venta',
+    description: 'Equivalencias por caja/blíster y precios al público (S/).',
+    fields: [
+      {
+        name: 'unidadesPorCaja',
+        label: 'Unidades por caja',
+        type: 'number',
+        icon: 'package_2',
+        colSpan: 6,
+      },
+      {
+        name: 'unidadesPorBlister',
+        label: 'Unidades por blíster',
+        type: 'number',
+        icon: 'grid_view',
+        colSpan: 6,
+      },
+      {
+        name: 'precioCaja',
+        label: 'Precio caja (S/)',
+        type: 'number',
+        icon: 'payments',
+        colSpan: 4,
+      },
+      {
+        name: 'precioBlister',
+        label: 'Precio blíster (S/)',
+        type: 'number',
+        icon: 'payments',
+        colSpan: 4,
+      },
+      {
+        name: 'precioUnidad',
+        label: 'Precio unidad (S/)',
+        type: 'number',
+        icon: 'payments',
+        colSpan: 4,
+      },
+    ],
+  },
+];

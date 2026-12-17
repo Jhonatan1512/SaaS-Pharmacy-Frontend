@@ -1,0 +1,11 @@
+<app-dynamic-form-modal
+  kicker="CATÁLOGO DE PRODUCTOS"
+  [title]="'Editar: ' + (producto.nombreComercial || 'Producto')"
+  icon="edit_note"
+  submitLabel="Guardar cambios"
+  maxWidth="760px"
+  [sections]="formSections"
+  [isSaving]="isSaving"
+  (closeModal)="closeModal.emit()"
+  (formSubmit)="guardarCambios($event)"
+/>

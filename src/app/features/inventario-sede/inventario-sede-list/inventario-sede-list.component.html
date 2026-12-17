@@ -1,0 +1,54 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Abastecimiento</span>
+        <span class="sep">/</span>
+        <span class="current">Almacén Sedes</span>
+      </div>
+      <div class="headline-row">
+        <h1>Inventario Almacén Sedes</h1>
+        <span class="summary-counter">{{ listaInventario.length }} unidades en custodia</span>
+      </div>
+      <p class="subtitle">
+        Existencias físicas por lote en sedes, control de mínimos y registro unificado de nuevos ingresos.
+      </p>
+    </div>
+
+    <div class="actions-block">
+      <button type="button" class="btn-primary-corp" (click)="abrirModalIngreso()">
+        <span class="material-symbols-rounded">inventory_2</span>
+        <span>Registrar Ingreso Lote</span>
+      </button>
+
+    </div>
+  </header>
+ 
+  <app-data-table
+    [data]="inventarioFiltrado"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por lote, nombre comercial o principio activo..."
+    emptyTitle="Almacén sin existencias"
+    emptySubtitle="Presiona 'Registrar lote' para dar de alta un producto y su lote inicial."
+    (actionClick)="onTableAction($event)">
+    <div table-filters class="segmented-control">
+        <button
+            *ngFor="let sede of listaSedes"
+            type="button"
+            [class.active]="filtroSede === sede.nombre"
+            (click)="seleccionarSedeFiltro(sede.nombre)">
+            {{ sede.nombre }}
+        </button>
+        </div>
+  </app-data-table>
+  
+</section>
+
+@if (isModalIngresoOpen) {
+  <app-inventario-sede-register-model
+    (closeModal)="cerrarModalIngreso()"
+    (inventarioRegistrado)="onInventarioRegistrado()"
+  />
+}

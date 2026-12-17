@@ -69,7 +69,7 @@ export class SidebarComponent {
       roles: ['Gerente', 'Farmaceutico'],
       items: [
         { label: 'Gestión de Sedes', icon: 'apartment', route: '/sedes', roles: ['Gerente'] },
-        { label: 'Reposiciones', icon: 'swap_horiz', route: '/reposiciones', badge: '5', roles: ['Gerente', 'Farmaceutico'] },
+        { label: 'Reposiciones', icon: 'swap_horiz', route: '/reposiciones', badge: '', roles: ['Gerente', 'Farmaceutico'] },
       ],
     },
     {

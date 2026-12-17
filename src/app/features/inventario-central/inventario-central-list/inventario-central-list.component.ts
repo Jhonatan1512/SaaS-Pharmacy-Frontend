@@ -9,7 +9,6 @@ import {
   INVENTARIO_CENTRAL_COLUMNS,
   INVENTARIO_CENTRAL_SEARCHABLE_KEYS,
 } from '../config/inventario-central-table.config';
-import { AlertasAlmacenCentralResponse, AlertaStockBajoCentral } from '../models/alertas-almacen.model';
 
 @Component({
   selector: 'app-inventario-central-list',
@@ -78,7 +77,7 @@ export class InventarioCentralListComponent implements OnInit {
   abrirModalLoteExistente(): void {
     this.isModalLoteExistenteOpen = true;
   }
-
+ 
   closeModalLoteExistente(): void {
     this.isModalLoteExistenteOpen = false;
   }

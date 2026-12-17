@@ -1,0 +1,286 @@
+:host {
+  display: contents;
+}
+
+.inv-sede-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.lookup-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.lookup-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.field-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #072540;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:focus {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.btn-search {
+  height: 38px;
+  padding: 0 0.9rem;
+  border: 1px solid #0284c7;
+  border-radius: 8px;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-search:hover:not(:disabled) {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.btn-search .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.selected-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  border-radius: 8px;
+}
+
+.chip-info {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #072540;
+  font-size: 0.85rem;
+}
+
+.chip-info .material-symbols-rounded {
+  color: #0284c7;
+  font-size: 20px;
+}
+
+.chip-info small {
+  display: block;
+  font-size: 0.74rem;
+  color: #527191;
+}
+
+.btn-clear {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 6px;
+}
+
+.btn-clear:hover {
+  background: #e0f2fe;
+  color: #dc2626;
+}
+
+.results-dropdown {
+  max-height: 185px;
+  overflow-y: auto;
+  border: 1px solid #dceaf6;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -8px rgba(7, 37, 64, 0.16);
+}
+
+.result-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.85rem;
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-item:hover {
+  background: #f0f9ff;
+}
+
+.result-item strong {
+  font-size: 0.83rem;
+  color: #072540;
+}
+
+.result-item span {
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+.result-empty {
+  padding: 0.75rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0.85rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.col-12 {
+  grid-column: span 12;
+}
+
+.col-4 {
+  grid-column: span 4;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e2eff8;
+}
+
+.btn-cancel {
+  height: 38px;
+  padding: 0 1.1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-submit {
+  height: 38px;
+  padding: 0 1.2rem;
+  border: none;
+  border-radius: 8px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.83rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.btn-submit:disabled,
+.btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-submit .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.lote-info-panel {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  background: #f8fbfe;
+  border: 1px solid #dceaf6;
+  border-radius: 9px;
+}
+
+.lote-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #e2eff8;
+}
+
+.lote-info-item.highlight {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+}
+
+.lote-info-item .info-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #527191;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.lote-info-item.highlight .info-label {
+  color: #0369a1;
+}
+
+.lote-info-item .info-value {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #072540;
+}
+
+@media (max-width: 640px) {
+  .lote-info-panel {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .col-4 {
+    grid-column: span 12;
+  }
+}

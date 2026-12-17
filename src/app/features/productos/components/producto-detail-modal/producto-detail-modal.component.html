@@ -1,0 +1,102 @@
+<app-form-modal-shell
+  kicker="FICHA TÉCNICA DEL PRODUCTO"
+  [title]="producto?.nombreComercial || 'Cargando producto...'"
+  icon="medication"
+  maxWidth="720px"
+  [hideFooter]="true"
+  (closeModal)="closeModal.emit()"
+>
+  @if (isLoading) {
+    <div class="detail-loading">
+      <span class="material-symbols-rounded spin">sync</span>
+      <p>Obteniendo ficha técnica desde el servidor...</p>
+    </div>
+  } @else if (producto) {
+    <div class="detail-container">
+      <div class="status-banner">
+        <div class="status-badges">
+          <span class="badge" [class.badge-success]="estaActivo" [class.badge-danger]="!estaActivo">
+            <span class="material-symbols-rounded">{{ estaActivo ? 'check_circle' : 'block' }}</span>
+            <span>{{ estaActivo ? 'Activo' : 'Inactivo' }}</span>
+          </span>
+
+          <span class="badge" [class.badge-warning]="esPsicotropico" [class.badge-neutral]="!esPsicotropico">
+            <span class="material-symbols-rounded">{{ esPsicotropico ? 'warning' : 'verified' }}</span>
+            <span>{{ esPsicotropico ? 'Psicotrópico / Fiscalizado' : 'Estándar' }}</span>
+          </span>
+        </div>
+
+        <span class="created-date">
+          <span class="material-symbols-rounded">calendar_today</span>
+          <span>Registrado: {{ producto.fechaCreacion | date: 'dd/MM/yyyy HH:mm' }}</span>
+        </span>
+      </div>
+
+      <!-- Identificación y Registro -->
+      <section class="detail-section">
+        <h4 class="section-title">Identificación y Registro Sanitario</h4>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span class="item-label">Principio activo</span>
+            <span class="item-value">{{ producto.principioActivo || '—' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="item-label">Presentación</span>
+            <span class="item-value">{{ producto.presentacion || '—' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="item-label">Código de barras</span>
+            <span class="item-value mono">{{ producto.codigoBarras || 'Sin código' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="item-label">Código producto SUNAT</span>
+            <span class="item-value mono">{{ producto.codigoProductoSunat || 'Sin código' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="item-label">Registro sanitario DIGEMID</span>
+            <span class="item-value mono">{{ producto.registroSanitario || '—' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="item-label">Afectación IGV</span>
+            <span class="item-value">{{ etiquetaIgv }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fraccionamiento y Precios -->
+      <section class="detail-section">
+        <h4 class="section-title">Fraccionamiento y Precios de Venta</h4>
+        <div class="pricing-grid">
+          <div class="metric-card">
+            <span class="metric-label">Por Caja</span>
+            <strong class="metric-price">{{ producto.precioCaja | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+            <span class="metric-sub">{{ producto.unidadesPorCaja }} und. por caja</span>
+          </div>
+
+          <div class="metric-card">
+            <span class="metric-label">Por Blíster</span>
+            <strong class="metric-price">{{ producto.precioBlister | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+            <span class="metric-sub">{{ producto.unidadesPorBlister }} und. por blíster</span>
+          </div>
+
+          <div class="metric-card highlight">
+            <span class="metric-label">Por Unidad</span>
+            <strong class="metric-price">{{ producto.precioUnidad | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+            <span class="metric-sub">Venta fraccionada mínima</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="detail-actions">
+        <button type="button" class="btn-close-detail" (click)="closeModal.emit()">
+          Cerrar ficha técnica
+        </button>
+      </div>
+    </div>
+  }
+</app-form-modal-shell>

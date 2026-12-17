@@ -1,6 +1,7 @@
 export interface LoteModelRequest {
-    ProductoId: string,
-    CodigoLote: string,
-    fechaVencimiento: Date,
-    precioCostoUnitario: Number
+    productoId?: string;
+    codigoLote?: string;
+    fechaVencimiento?: string;
+    precioCostoUnitario?: number;
+    cantidadInicialUnidades?: number;
 }

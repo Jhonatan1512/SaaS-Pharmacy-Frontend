@@ -1,0 +1,11 @@
+<app-dynamic-form-modal
+  kicker="GESTIÓN DE LOTES"
+  [title]="'Editar lote: ' + (lote.codigoLote || '')"
+  icon="edit_note"
+  submitLabel="Guardar cambios"
+  maxWidth="680px"
+  [sections]="formSections"
+  [isSaving]="isSaving"
+  (closeModal)="closeModal.emit()"
+  (formSubmit)="guardarCambios($event)"
+/> 

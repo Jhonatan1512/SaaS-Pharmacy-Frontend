@@ -14,4 +14,8 @@ export class LotesService {
   listarLotes(): Observable<any>{
     return this.http.get(`${this.endpoint}/lista-lotes`);
   }
+
+  actualizarLote(id: string, payload: LoteModelRequest): Observable<any> {
+    return this.http.patch<any>(`${this.endpoint}/actualizar-lote/${id}`, payload);
+  }
 }

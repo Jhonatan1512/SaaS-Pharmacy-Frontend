@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataTableComponent } from '../../../shared/components/data-table/data-table.component';
 import { LotesService } from '../services/lotes.service';
+import { LoteEditModalComponent } from '../components/lote-edit-modal/lote-edit-modal.component';
 import {
   LOTE_SEARCHABLE_KEYS,
   LOTE_TABLE_ACTIONS,
@@ -11,10 +12,10 @@ import {
 @Component({
   selector: 'app-lotes-list',
   standalone: true,
-  imports: [CommonModule, DataTableComponent],
+  imports: [CommonModule, DataTableComponent, LoteEditModalComponent],
   templateUrl: './lotes-list.component.html',
   styleUrl: './lotes-list.component.css',
-})
+}) 
 export class LotesListComponent implements OnInit {
   readonly columns = LOTE_TABLE_COLUMNS;
   readonly actions = LOTE_TABLE_ACTIONS;
@@ -25,6 +26,9 @@ export class LotesListComponent implements OnInit {
   filtroVigencia: 'Todos' | 'Vigente' | 'PorVencer' | 'Vencido' = 'Todos';
 
   listaLotes: any[] = [];
+
+  loteSeleccionado: any | null = null;
+  isEditModalOpen = false;
 
   ngOnInit(): void {
     this.mostrarLotes(); 
@@ -42,9 +46,8 @@ export class LotesListComponent implements OnInit {
             ? item.fechaCreacion.substring(10, 2)
             : null,          
         }));
-        
       }
-    })
+    });
   }
 
   get lotesFiltrados(): any[] {
@@ -53,6 +56,19 @@ export class LotesListComponent implements OnInit {
   }
 
   onTableAction(event: { actionId: string; row: any }): void {
-    // Se conectará a edición de lote o consulta de kardex
+    if (event.actionId === 'edit') {
+      this.loteSeleccionado = event.row;
+      this.isEditModalOpen = true;
+    }
+  }
+
+  closeEditModal(): void {
+    this.isEditModalOpen = false;
+    this.loteSeleccionado = null;
+  }
+
+  onLoteActualizado(): void {
+    this.closeEditModal();
+    this.mostrarLotes(); // Tu método que recarga la tabla
   }
 }

@@ -53,3 +53,11 @@
     </div>
   </app-data-table>
 </section>
+
+@if (isEditModalOpen && loteSeleccionado) {
+  <app-lote-edit-modal
+    [lote]="loteSeleccionado"
+    (closeModal)="closeEditModal()"
+    (loteActualizado)="onLoteActualizado()"
+  />
+}
