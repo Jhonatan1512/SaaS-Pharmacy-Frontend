@@ -11,13 +11,13 @@
     <div class="lookup-block">
       <label class="field-label">Sede / Sucursal destino *</label>
 
-      @if (sedeSeleccionada) {
+      @if (sede) {
         <div class="selected-chip">
           <div class="chip-info">
             <span class="material-symbols-rounded">storefront</span>
-            <strong>{{ sedeSeleccionada.nombre }}</strong>
+            <strong>{{ sede.nombre }}</strong>
           </div>
-          <button type="button" class="btn-clear" (click)="limpiarSede()" title="Cambiar sede">
+          <button type="button" class="btn-clear" (click)="sede = null; busquedaSede = ''" title="Cambiar sede">
             <span class="material-symbols-rounded">close</span>
           </button>
         </div>
@@ -44,11 +44,11 @@
             } @else if (resultadosSede.length === 0) {
               <div class="result-empty">No se encontraron sedes con ese nombre.</div>
             } @else {
-              @for (sede of resultadosSede; track sede.id) {
-                <button type="button" class="result-item" (click)="seleccionarSede(sede)">
-                  <strong>{{ sede.nombre }}</strong>
-                  @if (sede.direccion) {
-                    <span>{{ sede.direccion }}</span>
+              @for (item of resultadosSede; track item.id) {
+                <button type="button" class="result-item" (click)="seleccionarSede(item)">
+                  <strong>{{ item.nombre }}</strong>
+                  @if (item.direccion) {
+                    <span>{{ item.direccion }}</span>
                   }
                 </button>
               }
@@ -62,13 +62,13 @@
     <div class="lookup-block">
       <label class="field-label">Lote a transferir *</label>
 
-      @if (loteSeleccionado) {
+      @if (lote) {
         <div class="selected-chip">
           <div class="chip-info">
             <span class="material-symbols-rounded">qr_code_2</span>
             <div>
-              <strong class="mono">{{ loteSeleccionado.codigoLote }}</strong>
-              <small>{{ loteSeleccionado.nombreProducto || loteSeleccionado.producto?.nombreComercial }}</small>
+              <strong class="mono">{{ lote.codigoLote }}</strong>
+              <small>{{ lote.nombreComercial ?? lote.nombreProducto }}</small>
             </div>
           </div>
           <button type="button" class="btn-clear" (click)="limpiarLote()" title="Cambiar lote">
@@ -81,28 +81,28 @@
           <div class="lote-info-item highlight">
             <span class="info-label">Stock disponible</span>
             <strong class="info-value">
-              {{ stockDisponibleLote !== null ? stockDisponibleLote + ' und.' : '—' }}
+              {{ lote.stockFisicoUnidades != null ? lote.stockFisicoUnidades + ' und.' : '—' }}
             </strong>
           </div>
 
           <div class="lote-info-item">
             <span class="info-label">P. Unidad (ref.)</span>
             <strong class="info-value">
-              {{ precioUnidadRef !== null ? (precioUnidadRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+              {{ (lote.precioVentaUnidad ?? lote.precioUnidad) != null ? ((lote.precioVentaUnidad ?? lote.precioUnidad) | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
             </strong>
           </div>
 
           <div class="lote-info-item">
             <span class="info-label">P. Blíster (ref.)</span>
             <strong class="info-value">
-              {{ precioBlisterRef !== null ? (precioBlisterRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+              {{ (lote.precioVentaBlister ?? lote.precioBlister) != null ? ((lote.precioVentaBlister ?? lote.precioBlister) | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
             </strong>
           </div>
 
           <div class="lote-info-item">
             <span class="info-label">P. Caja (ref.)</span>
             <strong class="info-value">
-              {{ precioCajaRef !== null ? (precioCajaRef | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
+              {{ (lote.precioVentaCaja ?? lote.precioCaja) != null ? ((lote.precioVentaCaja ?? lote.precioCaja) | currency: 'PEN' : 'S/ ' : '1.2-2') : '—' }}
             </strong>
           </div>
         </div>
@@ -129,10 +129,10 @@
             } @else if (resultadosLote.length === 0) {
               <div class="result-empty">No se encontraron lotes coincidentes.</div>
             } @else {
-              @for (lote of resultadosLote; track lote.id) {
-                <button type="button" class="result-item" (click)="seleccionarLote(lote)">
-                  <strong class="mono">{{ lote.codigoLote }}</strong>
-                  <span>{{ lote.nombreProducto || lote.producto?.nombreComercial }}</span>
+              @for (item of resultadosLote; track item.id) {
+                <button type="button" class="result-item" (click)="seleccionarLote(item)">
+                  <strong class="mono">{{ item.codigoLote }}</strong>
+                  <span>{{ item.nombreComercial ?? item.nombreProducto }}</span>
                 </button>
               }
             }
@@ -147,7 +147,7 @@
         <input
           type="number"
           min="1"
-          [max]="stockDisponibleLote ?? null"
+          [max]="lote?.stockFisicoUnidades ?? null"
           class="field-input"
           name="stockFisicoUnidades"
           [(ngModel)]="form.stockFisicoUnidades"
