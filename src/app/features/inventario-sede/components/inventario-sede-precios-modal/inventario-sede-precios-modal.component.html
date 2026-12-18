@@ -1,0 +1,70 @@
+<app-form-modal-shell
+  kicker="AJUSTE DE PRECIOS"
+  title="Actualizar precios de venta"
+  icon="sell"
+  maxWidth="520px"
+  [hideFooter]="true"
+  (closeModal)="closeModal.emit()"
+>
+  <form class="precios-form" (ngSubmit)="guardar()">
+    <div class="lote-summary">
+      <div class="summary-main">
+        <span class="mono">{{ registro?.codigoLote }}</span>
+        <strong>{{ registro?.nombreProducto }}</strong>
+      </div>
+      <span class="summary-sede">{{ registro?.nombreSede }}</span>
+    </div>
+
+    <p class="helper-text">
+      Ningún campo es obligatorio: solo se enviarán los precios que modifiques.
+    </p>
+
+    <div class="fields-grid">
+      <div class="field-group">
+        <label class="field-label">Precio unidad (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaUnidad"
+          [(ngModel)]="form.precioVentaUnidad"
+          placeholder="Sin cambios"/>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Precio blíster (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaBlister"
+          [(ngModel)]="form.precioVentaBlister"
+          placeholder="Sin cambios"/>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Precio caja (S/)</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          class="field-input"
+          name="precioVentaCaja"
+          [(ngModel)]="form.precioVentaCaja"
+          placeholder="Sin cambios"/>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeModal.emit()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isSaving">
+        <span class="material-symbols-rounded">save</span>
+        <span>{{ isSaving ? 'Guardando...' : 'Guardar precios' }}</span>
+      </button>
+    </div>
+  </form>
+</app-form-modal-shell>

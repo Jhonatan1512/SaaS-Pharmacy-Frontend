@@ -57,8 +57,8 @@ export class SidebarComponent {
       roles: ['Gerente', 'Farmaceutico'],
       items: [
         { label: 'Productos', icon: 'inventory_2', route: '/productos', roles: ['Gerente', 'Farmaceutico'] },
-        { label: 'Almacén Central', icon: 'warehouse', route: '/inventario-central', badge: '3', roles: ['Gerente'] },
-        {label: 'Lotes', icon: 'layers', route: '/lotes', badge: '2', roles: ['Gerente']},
+        { label: 'Almacén Central', icon: 'warehouse', route: '/inventario-central', badge: '', roles: ['Gerente'] },
+        {label: 'Lotes', icon: 'layers', route: '/lotes', badge: '', roles: ['Gerente']},
         { label: 'Kardex de Movimientos', icon: 'receipt_long', route: '/kardex', roles: ['Gerente'] },
       ],
     }, 
@@ -67,9 +67,10 @@ export class SidebarComponent {
       title: 'Sedes y Abastecimiento',
       icon: 'storefront',
       roles: ['Gerente', 'Farmaceutico'],
-      items: [
+      items: [ 
         { label: 'Gestión de Sedes', icon: 'apartment', route: '/sedes', roles: ['Gerente'] },
         { label: 'Reposiciones', icon: 'swap_horiz', route: '/reposiciones', badge: '', roles: ['Gerente', 'Farmaceutico'] },
+        { label: 'Comprobantes Sede', icon: 'receipt_long', route: '/series', badge: '', roles: ['Gerente']},
       ],
     },
     {

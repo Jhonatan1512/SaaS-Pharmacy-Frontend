@@ -9,6 +9,7 @@ import { LotesListComponent } from './features/lotes/lotes-list/lotes-list.compo
 import { InventarioCentralListComponent } from './features/inventario-central/inventario-central-list/inventario-central-list.component';
 import { ProductosListComponent } from './features/productos/productos-list/productos-list.component';
 import { InventarioSedeListComponent } from './features/inventario-sede/inventario-sede-list/inventario-sede-list.component';
+import { SerieComprobantesListComponent } from './features/series-comprobantes/serie-comprobantes-list/serie-comprobantes-list.component';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { roleGuard } from './core/guards/role.guard';
@@ -70,6 +71,12 @@ export const routes: Routes = [
         canActivate: [authGuard, roleGuard],
         data: {roles : ['Gerente', 'Farmaceutico']},
         component: InventarioSedeListComponent
+      },
+      {
+        path: 'series',
+        canActivate: [authGuard, roleGuard],
+        data: {roles: ['Gerente']},
+        component: SerieComprobantesListComponent
       },
       {
         path: '',

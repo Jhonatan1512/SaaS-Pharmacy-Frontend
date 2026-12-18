@@ -52,3 +52,11 @@
     (inventarioRegistrado)="onInventarioRegistrado()"
   />
 }
+
+@if (registroEditarPrecios) {
+  <app-inventario-sede-precios-modal
+    [registro]="registroEditarPrecios"
+    (closeModal)="registroEditarPrecios = null"
+    (preciosActualizados)="onPreciosActualizados()"
+  />
+}

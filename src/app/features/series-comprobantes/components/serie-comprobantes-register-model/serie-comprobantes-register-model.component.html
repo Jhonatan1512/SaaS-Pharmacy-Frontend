@@ -1,0 +1,91 @@
+<app-form-modal-shell
+  kicker="FACTURACIÓN"
+  title="Registrar serie de comprobante"
+  icon="receipt_long"
+  maxWidth="540px"
+  [hideFooter]="true"
+  (closeModal)="closeModal.emit()"
+>
+  <form class="serie-form" (ngSubmit)="guardar()">
+    <!-- 01. Lookup de Sede -->
+    <div class="lookup-block">
+      <label class="field-label">Sede / Sucursal *</label>
+
+      @if (sede) {
+        <div class="selected-chip">
+          <div class="chip-info">
+            <span class="material-symbols-rounded">storefront</span>
+            <strong>{{ sede.nombre }}</strong>
+          </div>
+          <button type="button" class="btn-clear" (click)="sede = null; busquedaSede = ''" title="Cambiar sede">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      } @else {
+        <div class="lookup-input-row">
+          <input
+            type="text"
+            class="field-input"
+            name="busquedaSede"
+            [(ngModel)]="busquedaSede" 
+            (keyup.enter)="$event.preventDefault(); buscarSedes()"
+            placeholder="Escribe el nombre de la sede..."
+          />
+          <button type="button" class="btn-search" (click)="buscarSedes()" [disabled]="isBuscandoSede">
+            <span class="material-symbols-rounded">search</span>
+            <span>{{ isBuscandoSede ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        @if (mostrarResultadosSede) {
+          <div class="results-dropdown">
+            @if (isBuscandoSede) {
+              <div class="result-empty">Buscando sedes...</div>
+            } @else if (resultadosSede.length === 0) {
+              <div class="result-empty">No se encontraron sedes con ese nombre.</div>
+            } @else {
+              @for (item of resultadosSede; track item.id) {
+                <button type="button" class="result-item" (click)="seleccionarSede(item)">
+                  <strong>{{ item.nombre }}</strong>
+                  @if (item.direccion) {
+                    <span>{{ item.direccion }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <!-- 02. Tipo de Comprobante -->
+    <div class="field-group">
+      <label class="field-label">Tipo de comprobante *</label>
+      <div class="tipo-grid">
+        @for (tipo of tiposComprobante; track tipo.value) {
+          <button
+            type="button"
+            class="tipo-option"
+            [class.active]="tipoComprobante === tipo.value"
+            (click)="tipoComprobante = tipo.value"
+          >
+            <span class="material-symbols-rounded">
+              {{ tipo.value === 1 ? 'receipt' : 'description' }}
+            </span>
+            <span>{{ tipo.label }}</span>
+          </button> 
+        }
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeModal.emit()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isSaving">
+        <span class="material-symbols-rounded">save</span>
+        <span>{{ isSaving ? 'Guardando...' : 'Crear serie' }}</span>
+      </button>
+    </div>
+  </form>
+</app-form-modal-shell>

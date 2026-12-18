@@ -4,6 +4,7 @@ import { DataTableComponent } from '../../../shared/components/data-table/data-t
 import { SedeServiceService } from '../../sedes/services/sede.service.service';
 import { InventarioSedeService } from '../services/inventario-sede.service';
 import { InventarioSedeRegisterModelComponent } from '../components/inventario-sede-register-model/inventario-sede-register-model.component';
+import { InventarioSedePreciosModalComponent } from '../components/inventario-sede-precios-modal/inventario-sede-precios-modal.component';
 import { 
   INVENTARIO_SEDE_COLUMNS, 
   INVENTARIO_SEDE_ACTIONS,
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-inventario-sede-list',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, InventarioSedeRegisterModelComponent], 
+  imports: [CommonModule, DataTableComponent, InventarioSedeRegisterModelComponent, InventarioSedePreciosModalComponent], 
   templateUrl: './inventario-sede-list.component.html',
   styleUrl: './inventario-sede-list.component.css'
 }) 
@@ -32,6 +33,8 @@ export class InventarioSedeListComponent  implements OnInit{
   listaInventario: any[] = [];
   listaSedes: any[] = [];
   listaSedesFiltradas: any[] = [];
+
+  registroEditarPrecios: any | null = null;
 
   ngOnInit(): void { 
     this.obtenerSedes();
@@ -105,6 +108,13 @@ export class InventarioSedeListComponent  implements OnInit{
   }
 
   onTableAction(event: { actionId: string; row: any }): void {
-    // Se conectará a detalle completo o ajuste de stock
+    if (event.actionId === 'edit') {
+      this.registroEditarPrecios = event.row;
+    }
+  }
+
+  onPreciosActualizados(): void {
+    this.registroEditarPrecios = null;
+    this.listaInventarioSede();
   }
 }

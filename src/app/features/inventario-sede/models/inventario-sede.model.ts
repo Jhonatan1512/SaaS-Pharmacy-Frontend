@@ -6,3 +6,9 @@ export interface RegistrarInventarioSedeRequest {
   precioVentaBlister: number;
   precioVentaCaja: number;
 }
+
+export interface ActualizarPreciosInventarioSedeRequest {
+  precioVentaUnidad?: number;
+  precioVentaBlister?: number;
+  precioVentaCaja?: number;
+}
