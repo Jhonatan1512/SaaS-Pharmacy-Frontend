@@ -19,4 +19,8 @@ export class SerieComprobanteService {
     return this.http.post<any>(`${this.endpoint}/crear-serie`, payload);
   }
 
+  modificarEstado(id: string): Observable<any>{
+    return this.http.patch(`${this.endpoint}/actualizar-estado-serie/${id}`, null);
+  }
+
 }

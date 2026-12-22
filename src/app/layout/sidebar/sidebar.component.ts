@@ -60,6 +60,7 @@ export class SidebarComponent {
         { label: 'Almacén Central', icon: 'warehouse', route: '/inventario-central', badge: '', roles: ['Gerente'] },
         {label: 'Lotes', icon: 'layers', route: '/lotes', badge: '', roles: ['Gerente']},
         { label: 'Kardex de Movimientos', icon: 'receipt_long', route: '/kardex', roles: ['Gerente'] },
+        { label: 'Configuración Productos', icon: 'category', route: '/productos-config', roles: ['Gerente'] },
       ],
     }, 
     {

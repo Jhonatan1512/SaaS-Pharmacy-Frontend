@@ -5,6 +5,7 @@ import { SedeServiceService } from '../../sedes/services/sede.service.service';
 import { SerieComprobanteService } from '../services/serie-comprobante.service';
 import { SerieComprobantesRegisterModelComponent } from '../components/serie-comprobantes-register-model/serie-comprobantes-register-model.component';
 import { ToastService } from '../../../core/services/toast.service';
+import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import {
   SERIE_COMPROBANTE_COLUMNS,
   SERIE_COMPROBANTE_ACTIONS,
@@ -26,6 +27,7 @@ export class SerieComprobantesListComponent implements OnInit {
   private readonly sedeService = inject(SedeServiceService);
   private readonly serieService = inject(SerieComprobanteService);
   private readonly toast = inject(ToastService);
+  private readonly confirmDialog = inject(ConfirmDialogService);
 
   filtroSede = '';
   isModalCrearOpen = false;
@@ -68,9 +70,6 @@ export class SerieComprobantesListComponent implements OnInit {
           activo: item.activo ? 'Activo' : 'Inactivo',
         }));
       }, 
-      // error: () => {
-      //   this.toast.error('Error', 'No se pudieron cargar las series de esta sede.');
-      // },
     });
   }
 
@@ -95,8 +94,40 @@ export class SerieComprobantesListComponent implements OnInit {
 
   onTableAction(event: { actionId: string; row: any }): void {
     if (event.actionId === 'toggle') {
-      
+      this.confirmarCambioEstado(event.row);
     }
+  }
+
+  async confirmarCambioEstado(serie: any): Promise<void> {
+    const estaActivo = serie.activo === 'Activo';
+
+    const confirmado = await this.confirmDialog.confirm({
+      title: estaActivo ? 'Desactivar producto' : 'Activar producto',
+      message: estaActivo
+        ? `¿Estás seguro de desactivar la "${serie.tipoComprobanteNombre}"? Dejará de estar disponible para nuevos ingresos y ventas.`
+        : `¿Deseas volver a activar la "${serie.tipoComprobanteNombre}" para habilitar su disponibilidad?`,
+      confirmLabel: estaActivo ? 'Sí, desactivar' : 'Sí, activar',
+      tone: estaActivo ? 'danger' : 'primary',
+      icon: estaActivo ? 'block' : 'check_circle',
+    });
+
+    if (!confirmado) return;
+
+    this.serieService.modificarEstado(serie.id).subscribe({
+      next: () => {
+        this.toast.success(
+          estaActivo ? 'Serie desactivad' : 'Serie activada',
+          `La serie ahora figura como ${estaActivo ? 'Inactivo' : 'Activo'}.`
+        );
+        this.cargarSeries();
+      },
+      error: (err) => {
+        this.toast.error(
+          'No se pudo cambiar el estado',
+          err.error?.message || 'Ocurrió un error al actualizar la disponibilidad del producto.'
+        );
+      },
+    });
   }
 
 }

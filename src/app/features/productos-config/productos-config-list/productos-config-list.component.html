@@ -1,0 +1,54 @@
+<section class="page-wrapper">
+  <header class="page-header">
+    <div class="title-block">
+      <div class="breadcrumb-line">
+        <span>Facturación</span>
+        <span class="sep">/</span>
+        <span class="current">Configuración de Productos</span>
+      </div>
+      <div class="headline-row">
+        <h1>Configuración Stock de Productos</h1>
+        <span class="summary-counter">{{ listaConfiguraciones.length }} configuraciones registradas</span>
+      </div>
+      <p class="subtitle">
+        Configuración de productos (stock minimos para alertas de sedes)
+      </p>
+    </div>
+
+    <div class="actions-block">
+      <button type="button" class="btn-primary-corp" (click)="abrirModalCrear()">
+        <span class="material-symbols-rounded">receipt_long</span>
+        <span>Nueva Configuración</span>
+      </button>
+    </div>
+  </header>
+
+  <app-data-table
+    [data]="listaConfiguraciones"
+    [columns]="columns"
+    [actions]="actions"
+    [searchableKeys]="searchableKeys"
+    searchPlaceholder="Buscar por serie, tipo o sede..."
+    emptyTitle="Sin series registradas"
+    emptySubtitle="Presiona 'Nueva Serie' para asignar una serie de boleta o factura a esta sede."
+    (actionClick)="onTableAction($event)"
+  >
+    <div table-filters class="segmented-control">
+      <button
+        *ngFor="let sede of listaSedes"
+        type="button"
+        [class.active]="filtroConfig === sede.nombre"
+        (click)="seleccionarSedeFiltro(sede.nombre)"
+      >
+        {{ sede.nombre }}
+      </button>
+    </div>
+  </app-data-table>
+</section>
+
+@if (isModalAgregarOpen) {
+  <app-productos-config-register-model
+    (closeModal)="cerrarModalCrear()"
+    (serieCreada)="onConfigCreada()"
+  />
+}

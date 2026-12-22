@@ -25,11 +25,22 @@ export const SERIE_COMPROBANTE_COLUMNS: TableColumn[] = [
     label: 'Estado',
     type: 'badge',
     width: '120px',
+    badgeMap: {
+      Activo: { label: 'Activo', tone: 'success' },
+      Inactivo: { label: 'Inactivo', tone: 'danger' },
+    },
   },
 ];
 
 export const SERIE_COMPROBANTE_ACTIONS: TableAction[] = [
-  { id: 'toggle', label: 'Activar / Desactivar', icon: 'power_settings_new', tone: 'neutral' },
+  {
+    id: 'toggle',
+    label: 'Cambiar estado',
+    icon: 'power_settings_new',
+    labelFn: (row) => (row.activo === 'Activo' ? 'Desactivar producto' : 'Activar producto'),
+    iconFn: (row) => (row.activo === 'Activo' ? 'block' : 'check_circle'),
+    toneFn: (row) => (row.activo === 'Activo' ? 'danger' : 'success'),
+  },
 ];
 
 export const SERIE_COMPROBANTE_SEARCHABLE_KEYS: string[] = [

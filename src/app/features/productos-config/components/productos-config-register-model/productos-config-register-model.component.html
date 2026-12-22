@@ -1,0 +1,165 @@
+<app-form-modal-shell
+  kicker="CONFIGURACIÓN POR SEDE"
+  title="Configurar producto en sucursal"
+  icon="tune"
+  maxWidth="620px"
+  [hideFooter]="true"
+  (closeModal)="closeModal.emit()"
+>
+  <form class="config-form" (ngSubmit)="guardar()">
+    <div class="lookup-block">
+      <label class="field-label">Sede / Sucursal *</label>
+
+      @if (sede) {
+        <div class="selected-chip">
+          <div class="chip-info">
+            <span class="material-symbols-rounded">storefront</span>
+            <strong>{{ sede.nombre }}</strong>
+          </div>
+          <button type="button" class="btn-clear" (click)="sede = null; busquedaSede = ''" title="Cambiar sede">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      } @else {
+        <div class="lookup-input-row">
+          <input
+            type="text"
+            class="field-input"
+            name="busquedaSede"
+            [(ngModel)]="busquedaSede"
+            (keyup.enter)="$event.preventDefault(); buscarSedes()"
+            placeholder="Escribe el nombre de la sede..."
+          />
+          <button type="button" class="btn-search" (click)="buscarSedes()" [disabled]="isBuscandoSede">
+            <span class="material-symbols-rounded">search</span>
+            <span>{{ isBuscandoSede ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        @if (mostrarResultadosSede) {
+          <div class="results-dropdown">
+            @if (isBuscandoSede) {
+              <div class="result-empty">Buscando sedes...</div>
+            } @else if (resultadosSede.length === 0) {
+              <div class="result-empty">No se encontraron sedes con ese nombre.</div>
+            } @else {
+              @for (item of resultadosSede; track item.id) {
+                <button type="button" class="result-item" (click)="seleccionarSede(item)">
+                  <strong>{{ item.nombre }}</strong>
+                  @if (item.direccion) {
+                    <span>{{ item.direccion }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="lookup-block">
+      <label class="field-label">Producto *</label>
+
+      @if (producto) {
+        <div class="selected-chip">
+          <div class="chip-info">
+            <span class="material-symbols-rounded">medication</span>
+            <div>
+              <strong>{{ producto.nombreComercial }}</strong>
+              @if (producto.principioActivo) {
+                <small>{{ producto.principioActivo }}</small>
+              }
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn-clear"
+            (click)="producto = null; busquedaProducto = ''"
+            title="Cambiar producto"
+          >
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      } @else {
+        <div class="lookup-input-row">
+          <input
+            type="text"
+            class="field-input"
+            name="busquedaProducto"
+            [(ngModel)]="busquedaProducto"
+            (keyup.enter)="$event.preventDefault(); buscarProductos()"
+            placeholder="Buscar por nombre comercial o principio activo..."
+          />
+          <button type="button" class="btn-search" (click)="buscarProductos()" [disabled]="isBuscandoProducto">
+            <span class="material-symbols-rounded">search</span>
+            <span>{{ isBuscandoProducto ? 'Buscando...' : 'Buscar' }}</span>
+          </button>
+        </div>
+
+        @if (mostrarResultadosProducto) {
+          <div class="results-dropdown">
+            @if (isBuscandoProducto) {
+              <div class="result-empty">Buscando productos...</div>
+            } @else if (resultadosProducto.length === 0) {
+              <div class="result-empty">No se encontraron productos coincidentes.</div>
+            } @else {
+              @for (item of resultadosProducto; track item.id) {
+                <button type="button" class="result-item" (click)="seleccionarProducto(item)">
+                  <strong>{{ item.nombreComercial }}</strong>
+                  @if (item.principioActivo) {
+                    <span>{{ item.principioActivo }}</span>
+                  }
+                </button>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="fields-grid">
+      <div class="field-group">
+        <label class="field-label">Stock mínimo (und.) *</label>
+        <input
+          type="number"
+          min="0"
+          class="field-input"
+          name="stockMinimoUnidades"
+          [(ngModel)]="form.stockMinimoUnidades"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Stock deseado (und.) *</label>
+        <input
+          type="number"
+          min="0"
+          class="field-input"
+          name="stockDeseadoUnidades"
+          [(ngModel)]="form.stockDeseadoUnidades"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Días anticip. venc. *</label>
+        <input
+          type="number"
+          min="0"
+          class="field-input"
+          name="diasAnticipacionVencimiento"
+          [(ngModel)]="form.diasAnticipacionVencimiento"
+        />
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeModal.emit()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isSaving">
+        <span class="material-symbols-rounded">save</span>
+        <span>{{ isSaving ? 'Guardando...' : 'Guardar configuración' }}</span>
+      </button>
+    </div>
+  </form>
+</app-form-modal-shell>
